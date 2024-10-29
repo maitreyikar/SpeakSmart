@@ -65,11 +65,11 @@ WSGI_APPLICATION = 'front.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.mysql',
-        'NAME': 'caps',
-        'USER': 'root',
-        'PASSWORD': 'Root123',
-        'HOST': 'localhost',
-        'PORT': '3306',
+        'NAME':'caps',
+        'USER':'root',
+        'PASSWORD':'',
+        'HOST':'localhost',
+        'PORT':'3306',
     }
 }
 
