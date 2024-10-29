@@ -2,7 +2,7 @@ from django.shortcuts import render, redirect
 from django.contrib.auth import authenticate,login,logout
 from django.contrib import messages
 from .forms import SignUpForm
-
+from django.http import JsonResponse
 
 # Create your views here.
 def home(request):
@@ -51,3 +51,11 @@ def register_user(request):
         return render(request,'register.html',{'form':form})
     
     return render(request,'register.html',{'form':form})
+
+def upload_video(request):
+    if request.method == 'POST':
+        video_file = request.FILES.get('video')
+        if video_file:
+            # Handle the video file
+            return JsonResponse({'status': 'success'})
+    return render(request, 'upload.html')
