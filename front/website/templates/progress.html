@@ -1,0 +1,30 @@
+<!-- progress.html -->
+
+{% extends 'base.html'%}
+
+{% block content %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Progress</title>
+</head>
+<body>
+    <h2>Your Uploaded Videos</h2>
+    <ul>
+        {% for video in videos %}
+            <li>
+                Uploaded on: {{ video.uploaded_at }}<br>
+                <video width="320" height="240" controls>
+                    <source src="{{ video.video_file.url }}" type="video/mp4">
+                    Your browser does not support the video tag.
+                </video>
+            </li>
+        {% empty %}
+            <li>No videos uploaded yet.</li>
+        {% endfor %}
+    </ul>
+</body>
+</html>
+
+{% endblock %}
