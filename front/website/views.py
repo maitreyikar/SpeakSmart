@@ -7,6 +7,8 @@ from .models import Video
 from .forms import SignUpForm
 from django.utils import timezone
 
+from app.preprocess_video import get_audio, get_transcript 
+
 def home(request):
     if request.method == 'POST':
         username = request.POST['username']
@@ -27,6 +29,7 @@ def upload_video(request):
         video_file = request.FILES['video_file']
         Video.objects.create(user=request.user, video_file=video_file, uploaded_at=timezone.now())
         messages.success(request, "Video uploaded successfully!")
+        get_audio("media/videos/" + video_file.name, "media/audios/" + video_file.name[:-4] + ".mp3")
         return redirect('progress')
     return render(request, 'upload_video.html')
 

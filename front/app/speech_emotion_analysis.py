@@ -128,15 +128,15 @@ class AudioEmotionAnalyser:
         
         return report
 
-# Path configurations
-model_path = 'ser_bilstm_model4.pth'
-audio_path = ''
+# # Path configurations
+# model_path = 'ser_bilstm_model4.pth'
+# audio_path = ''
 
-# Initialize and process the audio file
-analyser = AudioEmotionAnalyser(model_path)
-report = analyser.process_audio_file(audio_path)
+# # Initialize and process the audio file
+# analyser = AudioEmotionAnalyser(model_path)
+# report = analyser.process_audio_file(audio_path)
 
-# Output statistics
-print("Emotion counts:", report.get_statistics())
-print("Average Nervousness Score:", report.get_average_nervousness())
-print("Stress level:", report.get_stress_levels())
+# # Output statistics
+# print("Emotion counts:", report.get_statistics())
+# print("Average Nervousness Score:", report.get_average_nervousness())
+# print("Stress level:", report.get_stress_levels())

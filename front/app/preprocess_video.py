@@ -15,3 +15,4 @@ def get_transcript(audio_file_path):
     result = model.transcribe(audio_file_path)
     sent_text = nltk.sent_tokenize(result['text'])
     return sent_text
+
