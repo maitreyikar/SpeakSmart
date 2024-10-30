@@ -1,3 +1,4 @@
-models/
+analysis_models/
 videos/
+audios/
 **/__pycache__/

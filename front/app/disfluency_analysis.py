@@ -132,29 +132,29 @@ class DisfluencyReport():
         self.score = math.ceil(round((len(self.clip_wise_frequency) * 5 - self.num_disfluencies) / (len(self.clip_wise_frequency) * 5), 3) * 10)
             
 class DisfluencyAnalyser():
-    def __init__(self):
+    def __init__(self, modelpath = "../analysis_models/"):
         embedding_model_name = "facebook/wav2vec2-base-960h"
         embedding_model = Wav2Vec2Model.from_pretrained(embedding_model_name)
         embedding_processor = Wav2Vec2Processor.from_pretrained("facebook/wav2vec2-base-960h")
 
         prolongation_model = CNNBinaryClassifier()
-        checkpoint = torch.load("../disfluency_classifiers/prolongation/prolongation_epoch13.pth", weights_only = True)
+        checkpoint = torch.load(modelpath + "prolongation_detector.pth", weights_only = True)
         prolongation_model.load_state_dict(checkpoint['model_state_dict'])
 
         interjection_model = CNNBinaryClassifier()
-        checkpoint = torch.load("../disfluency_classifiers/interjection/interjection_epoch11.pth", weights_only = True)
+        checkpoint = torch.load(modelpath + "interjection_detector.pth", weights_only = True)
         interjection_model.load_state_dict(checkpoint['model_state_dict'])
 
         block_model = CNNBinaryClassifier()
-        checkpoint = torch.load("../disfluency_classifiers/block/block_epoch13.pth", weights_only = True)
+        checkpoint = torch.load(modelpath + "block_detector.pth", weights_only = True)
         block_model.load_state_dict(checkpoint['model_state_dict'])
 
         wrep_model = CNNBinaryClassifier2()
-        checkpoint = torch.load("../disfluency_classifiers/wordrep/wordrep_model.pth", weights_only = True)
+        checkpoint = torch.load(modelpath + "wordrep_detector.pth", weights_only = True)
         wrep_model.load_state_dict(checkpoint['model_state_dict'])
 
         srep_model = CNNBinaryClassifier2()
-        checkpoint = torch.load("../disfluency_classifiers/soundrep/soundrep_model.pth", weights_only = True)
+        checkpoint = torch.load(modelpath + "soundrep_detector.pth", weights_only = True)
         srep_model.load_state_dict(checkpoint['model_state_dict'])
 
         self.models = {

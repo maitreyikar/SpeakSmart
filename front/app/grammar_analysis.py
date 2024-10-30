@@ -62,12 +62,12 @@ class GrammarReport():
 class GrammarAnalyser():
 
     # load and initialise models, tokenisers, etc.
-    def __init__(self):
-        classifier_name = "roberta_sentence_classification_model_best"
+    def __init__(self, modelpath = "../analysis_models/"):
+        classifier_name = modelpath + "sentence_classifier"
         self.classifier_tokenizer = RobertaTokenizer.from_pretrained('roberta-base')
         self.classifier = RobertaForSequenceClassification.from_pretrained(classifier_name)
 
-        corrector_name = "model_checkpoint_20-08-24"
+        corrector_name = modelpath + "grammar_corrector"
         self.corrector_tokenizer = T5Tokenizer.from_pretrained('t5-base')
         self.corrector = T5ForConditionalGeneration.from_pretrained(corrector_name)
 

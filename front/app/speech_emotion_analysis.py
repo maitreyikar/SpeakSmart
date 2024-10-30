@@ -47,14 +47,14 @@ class AudioEmotionReport:
 
 # Class to handle audio processing and emotion detection
 class AudioEmotionAnalyser:
-    def __init__(self, model_path):
+    def __init__(self, modelpath = "../analysis_models/"):
         input_dim = 13 + 12 + 128 + 7 + 6  # Example feature dimensions
         hidden_dim = 128
         output_dim = 6  # Example: 6 emotions
         num_layers = 2
 
         self.model = BiLSTMModel(input_dim, hidden_dim, output_dim, num_layers)
-        self.model.load_state_dict(torch.load(model_path))
+        self.model.load_state_dict(torch.load(modelpath + 'speech_emotion_detector.pth'))
         self.model.eval()
         self.device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
         self.model = self.model.to(self.device)

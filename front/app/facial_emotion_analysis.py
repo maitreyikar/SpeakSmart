@@ -24,9 +24,9 @@ class FacialEmotionReport:
         return dict(self.top_emotion_crops)
 
 class FacialEmotionAnalyser:
-    def __init__(self, face_model_path, emotion_model_path):
-        self.face_model = YOLO(face_model_path)  # Face detection
-        self.emotion_model = YOLO(emotion_model_path)  # Emotion detection
+    def __init__(self, modelpath = "../analysis_models/"):
+        self.face_model = YOLO(modelpath + "face_detector.pt")  # Face detection
+        self.emotion_model = YOLO(modelpath + "face_emotion_classifier.pt")  # Emotion detection
 
     def detect_faces(self, frame):
         face_results = self.face_model.predict(source=frame)
