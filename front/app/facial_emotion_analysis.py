@@ -53,7 +53,7 @@ class FacialEmotionAnalyser:
         
         return emotions
 
-    def process_video(self, video_path):
+    def get_facial_emotion_report(self, video_path):
         video = cv2.VideoCapture(video_path)
         fps = int(video.get(cv2.CAP_PROP_FPS))
         frame_count = 0

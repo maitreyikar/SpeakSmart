@@ -19,7 +19,7 @@ class BiLSTMModel(torch.nn.Module):
         return out
 
 # Class to handle analysis results
-class AudioEmotionReport:
+class SpeechEmotionReport:
     def __init__(self):
         self.emotions = ['anger', 'calm', 'excited', 'fear', 'happy', 'sad']
         self.emotion_counts = {emotion: 0 for emotion in self.emotions}  # Initialize all emotions with 0
@@ -46,7 +46,7 @@ class AudioEmotionReport:
             return 'low'
 
 # Class to handle audio processing and emotion detection
-class AudioEmotionAnalyser:
+class SpeechEmotionAnalyser:
     def __init__(self, modelpath = "../analysis_models/"):
         input_dim = 13 + 12 + 128 + 7 + 6  # Example feature dimensions
         hidden_dim = 128
@@ -54,7 +54,7 @@ class AudioEmotionAnalyser:
         num_layers = 2
 
         self.model = BiLSTMModel(input_dim, hidden_dim, output_dim, num_layers)
-        self.model.load_state_dict(torch.load(modelpath + 'speech_emotion_detector.pth'))
+        self.model.load_state_dict(torch.load(modelpath + 'speech_emotion_detector.pth', map_location="cpu", weights_only=True))
         self.model.eval()
         self.device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
         self.model = self.model.to(self.device)
@@ -105,7 +105,7 @@ class AudioEmotionAnalyser:
         predicted_emotion = emotions[predicted.item()]
         return predicted_emotion, nervousness_score, stress_level
 
-    def process_audio_file(self, audio_path, segment_duration=5):
+    def get_speech_emotion_report(self, audio_path, segment_duration=5):
         # Load the audio file
         y, sr = librosa.load(audio_path, sr=22050)
         
@@ -113,7 +113,7 @@ class AudioEmotionAnalyser:
         samples_per_segment = int(sr * segment_duration)
         
         # Initialize the report
-        report = AudioEmotionReport()
+        report = SpeechEmotionReport()
         
         # Process each segment
         for start in range(0, len(y), samples_per_segment):

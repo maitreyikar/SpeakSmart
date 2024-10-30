@@ -5,63 +5,41 @@ import spacy
 
 
 class GrammarReport():
-    input_transcript = []
-    corrected_transcript = []
-    error_frequency = {} 
-    occurence_frequency = {} 
-    annotations = {} # index: (type, correction,) arg to __init__
+    error_names = {"ADJ:FORM": "Adjective", "ADV": "Adverb", "DET": "Determinant", "CONJ": "Conjunction", "PREP": "Preposition", "VERB:FORM": "Verb Form", "VERB:SVA": "Subject Verb Agreement", "VERB:TENSE": "Verb Tense", "NOUN": "Noun", "PRON": "Pronoun"}        
+    occurence_names = {"M": "Missing", "R": "Replaced", "U": "Unnecessary"}
 
-    grammar_score = 0 # no of wrong words / total no of words
+    def __init__(self, user_transcript):
+        self.user_transcript = user_transcript
+        self.corrected_transcript = user_transcript
+        self.score = 0
+        self.error_frequency = dict(zip(GrammarReport.error_names.values(), [0]*10))
+        self.occurence_frequency = dict(zip(GrammarReport.occurence_names.values(), [0]*3))
+        self.num_total_words = 0
+        self.num_incorrect_words = 0
 
-    # compute report components
-    def __init__(self, user_transcript, annotations):
-
-        self.input_transcript = user_transcript
-        self.corrected_transcript = []
-        self.annotations = annotations
-
-        error_names = {"ADJ:FORM": "Adjective", "ADV": "Adverb", "DET": "Determinant", "CONJ": "Conjunction", "PREP": "Preposition", "VERB:FORM": "Verb Form", "VERB:SVA": "Subject Verb Agreement", "VERB:TENSE": "Verb Tense", "NOUN": "Noun", "PRON": "Pronoun"}        
-        occurence_names = {"M": "Missing", "R": "Replaced", "U": "Unnecessary"}
+    def update_metrics(self, i, correct_sentence, annotations):
+        self.corrected_transcript[i] = correct_sentence
         
-        self.error_frequency = dict(zip(error_names.values(), [0]*len(error_names)))
-        self.occurence_frequency = dict(zip(occurence_names.values(), [0]*3))
-
-        num_wrong_words = 0
-        num_total_words = 0
-        
-        for i in range(len(user_transcript)):
-            num_total_words += len(user_transcript[i].split(" "))
-
+        for annot in annotations:
+            occ, err = annot.type.split(":", 1)
             try:
-                occ, err = annotations[i][1].split(":", 1)
-            except KeyError: # no mistake
-                self.corrected_transcript.append(user_transcript[i])
-                continue
-            try:
-                self.error_frequency[error_names[err]] += 1
+                self.error_frequency[GrammarReport.error_names[err]] += 1
             except KeyError: # miscelleanous error
-                self.occurence_frequency[occurence_names[occ]] += 1
+                self.occurence_frequency[GrammarAnalyser.occurence_names[occ]] += 1
             finally:
-                self.corrected_transcript.append(annotations[i][0])
-                num_wrong_words += len(annotations[i][3].split(" "))
+                self.num_incorrect_words += len(annot.o_str.split(" "))
 
-        self.grammar_score = round(1 - num_wrong_words/num_total_words, 3) * 10
+    def calculate_score(self):
+        try:
+            self.score = round(1 - self.num_incorrect_words/self.num_total_words, 3) * 10
+        except ZeroDivisionError:
+            print("Invalid transcript: does not have sufficient words.")
 
-
-        # self.annotations = {}
-        # for i, value in annotations.items():
-        #     #self.annotations[i] = (value[0].c_str, value[0].type)
-        #     self.annotations[i] = tuple(value[:2])
-
-        for value in self.annotations.values():
-            value.pop(0)
-            value.pop(-1)
 
 
 
 class GrammarAnalyser():
 
-    # load and initialise models, tokenisers, etc.
     def __init__(self, modelpath = "../analysis_models/"):
         classifier_name = modelpath + "sentence_classifier"
         self.classifier_tokenizer = RobertaTokenizer.from_pretrained('roberta-base')
@@ -93,20 +71,21 @@ class GrammarAnalyser():
     def annotate_pair(self, sentence_pair):
         orig = self.annotator.parse(sentence_pair[0])
         corr = self.annotator.parse(sentence_pair[1])
+        return self.annotator.annotate(orig, corr)
         
-        for e in self.annotator.annotate(orig, corr):
-            return [corr, e.type, e.c_str, e.o_str]
 
-    # input: user's voice transcript, as produced by preprocess_video.get_transcript()
-    # output: GrammarReport object
     def get_grammar_report(self, user_transcript):
         device = torch.device('cuda') if torch.cuda.is_available() else torch.device('cpu')
-        annotations = {}
+        report = GrammarReport(user_transcript)
         
         for i in range(len(user_transcript)):
+            report.num_total_words += len(user_transcript[i].split(" "))
             is_correct = self.classify_sentence(user_transcript[i], device)
             if not is_correct:
                 corrected = self.generate_correct_sentence([user_transcript[i]])
-                annotations[i] = self.annotate_pair([user_transcript[i], corrected[0]])
+                res = self.annotate_pair([user_transcript[i], corrected[0]])
+                if res:
+                    report.update_metrics(i, corrected, res)
         
-        return GrammarReport(user_transcript, annotations)
+        report.calculate_score()
+        return report

@@ -3,11 +3,11 @@ from django.shortcuts import render, redirect
 from django.contrib.auth import authenticate, login, logout
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from .models import Video
+from .models import *
 from .forms import SignUpForm
 from django.utils import timezone
 
-from app.preprocess_video import get_audio, get_transcript 
+from app.process_video import analyse_video
 
 def home(request):
     if request.method == 'POST':
@@ -23,13 +23,13 @@ def home(request):
             return redirect('home')
     return render(request, 'home.html')
 
+
 @login_required
 def upload_video(request):
     if request.method == 'POST' and request.FILES['video_file']:
         video_file = request.FILES['video_file']
-        Video.objects.create(user=request.user, video_file=video_file, uploaded_at=timezone.now())
+        video = Video.objects.create(user=request.user, video_file=video_file, uploaded_at=timezone.now())
         messages.success(request, "Video uploaded successfully!")
-        get_audio("media/videos/" + video_file.name, "media/audios/" + video_file.name[:-4] + ".mp3")
         return redirect('progress')
     return render(request, 'upload_video.html')
 
