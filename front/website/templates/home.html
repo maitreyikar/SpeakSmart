@@ -312,5 +312,17 @@
 
         <p class="footer-text">Experience the next generation of sentiment analysis and language enhancement</p>
     </div>
+    <h1>Login</h1>
+    <br/>
+    <form method="POST" action="{% url 'home' %}">
+        {% csrf_token %}
+        <div class="mb-3">
+            <input type="text" class="form-control" name="username" placeholder="Username" required>
+        </div>
+        <div class="mb-3">
+            <input type="password" class="form-control" name="password" placeholder="Password" required>
+        </div>
+        <button type="submit" style="background-color: #E6C9E4;">Login</button>
+    </form>
 </div>
 {% endblock %}
