@@ -312,6 +312,7 @@
 
         <p class="footer-text">Experience the next generation of sentiment analysis and language enhancement</p>
     </div>
+    {% if not user.is_authenticated %}
     <h1>Login</h1>
     <br/>
     <form method="POST" action="{% url 'home' %}">
@@ -324,5 +325,6 @@
         </div>
         <button type="submit" style="background-color: #E6C9E4;">Login</button>
     </form>
+    {% endif %}
 </div>
 {% endblock %}
