@@ -1,23 +1,40 @@
 import torch
 from transformers import RobertaTokenizer, RobertaForSequenceClassification
+from collections import defaultdict
 
-class SentimentAnalyser:
-    def __init__(self, model_path="path/to/your/roberta_model"):
-        # Load the pre-trained tokenizer and model from the given path
+class EmotionReport:
+    def __init__(self):
+        self.emotion_counts = defaultdict(int)
+        self.emotion_percentages = {}
+
+    def update_counts(self, predicted_emotions):
+        for emotion, confidence in predicted_emotions.items():
+            self.emotion_counts[emotion] += confidence
+
+    def calculate_percentages(self):
+        total = sum(self.emotion_counts.values())
+        for emotion, count in self.emotion_counts.items():
+            self.emotion_percentages[emotion] = (count / total) * 100 if total > 0 else 0
+
+class EmotionAnalyser:
+    def __init__(self, model_path="nikhi/capstone/text_sentiment"):
         self.tokenizer = RobertaTokenizer.from_pretrained(model_path)
         self.model = RobertaForSequenceClassification.from_pretrained(model_path)
-        self.model.eval()  # Set model to evaluation mode
-        self.device = torch.device('cpu')  # Set to 'cuda' if you have a GPU
+        self.model.eval()
+        self.device = torch.device('cpu')  # Change to 'cuda' if using a GPU
 
-    def predict(self, sentence):
-        # Tokenize and prepare input for the model
+    def get_emotion_report(self, sentence):
+        # Tokenize and prepare inputs
         inputs = self.tokenizer(sentence, return_tensors='pt', truncation=True, padding=True, max_length=128)
         inputs = {key: value.to(self.device) for key, value in inputs.items()}
 
-        # Get model predictions
         with torch.no_grad():
             outputs = self.model(**inputs)
             logits = outputs.logits
-            predicted_label = torch.argmax(logits, dim=1).item()
+            probabilities = torch.softmax(logits, dim=1)[0]
 
-        return predicted_label
+            # Get top 3 emotions and their respective percentages
+            top_probs, top_labels = torch.topk(probabilities, 3)
+            predicted_emotions = {f"Emotion_{i+1}": prob.item() * 100 for i, prob in enumerate(top_probs)}
+
+        return predicted_emotions
