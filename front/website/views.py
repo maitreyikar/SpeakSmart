@@ -9,7 +9,7 @@ from django.utils import timezone
 import time
 
 from core.process_video import analyse_video
-from core.save_result import *
+from core.save_result import save_results
 from .apps import WebsiteConfig
 
 
@@ -37,10 +37,8 @@ def upload_video(request):
         start = time.time()
         consolidated_result = analyse_video(video_file.name, WebsiteConfig.analysis_models)
         end = time.time()
-        print("time taken: ", end - start)
-        # for key in consolidated_result.keys():
-        #     print(consolidated_result[key].__dict__)
-
+        
+        print("Total time taken: ", end - start)
         save_results(consolidated_result, video)
 
         messages.success(request, "Video uploaded successfully!")

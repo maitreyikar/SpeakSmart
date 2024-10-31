@@ -122,8 +122,7 @@ class DisfluencyReport():
                 self.most_frequent = key
                 break
         
-        for clip in self.clip_wise_frequency:
-            self.num_disfluencies += sum(clip[1].values())
+        self.num_disfluencies = sum(self.frequency.values())
         
         self.score = math.ceil(round((len(self.clip_wise_frequency) * 5 - self.num_disfluencies) / (len(self.clip_wise_frequency) * 5), 3) * 10)
 
@@ -186,8 +185,7 @@ class DisfluencyAnalyser():
                 if key != "wav2vecprocessor" and key != "wav2vecmodel":
                     outputs = self.models[key](torch.unsqueeze(clip_embedding, dim=0))
                     res[key] = torch.max(outputs, 1)[1].item()
-                    
-            return ((i, i + 3), res)
+            return (i, res)
 
         except Exception as e:
             return None

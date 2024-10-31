@@ -1,22 +1,21 @@
 from website.models import *
 
-
 def save_results(consolidated_result, video):
     DisfluencySummary.objects.create(
         video_file = video, 
         score = consolidated_result['DisfluencyReport'].score,
         most_frequent = consolidated_result['DisfluencyReport'].most_frequent,
-        num_interjection = consolidated_result['DisfluencyReport'].frequency['interjection'],
-        num_block = consolidated_result['DisfluencyReport'].frequency['block'],
-        num_prolongation = consolidated_result['DisfluencyReport'].frequency['prolongation'],
-        num_word_repetition = consolidated_result['DisfluencyReport'].frequency['wordrep'],
-        num_sound_repetition = consolidated_result['DisfluencyReport'].frequency['soundrep']
+        num_interjection = consolidated_result['DisfluencyReport'].frequency.get('interjection', 0),
+        num_block = consolidated_result['DisfluencyReport'].frequency.get('block', 0),
+        num_prolongation = consolidated_result['DisfluencyReport'].frequency.get('prolongation', 0),
+        num_word_repetition = consolidated_result['DisfluencyReport'].frequency.get('wordrep', 0),
+        num_sound_repetition = consolidated_result['DisfluencyReport'].frequency.get('soundrep', 0)
     )
 
     for clip in consolidated_result['DisfluencyReport'].clip_wise_frequency:
         ClipDisfluency.objects.create(
             video_file = video,
-            clip_id = clip[0][0],
+            clip_id = clip[0],
             num_interjection = clip[1]['interjection'],
             num_block = clip[1]['block'],
             num_prolongation = clip[1]['prolongation'],
@@ -39,8 +38,8 @@ def save_results(consolidated_result, video):
     GrammarSummary.objects.create(
         video_file = video,
         score = consolidated_result['GrammarReport'].score,
-        input_transcript = consolidated_result['GrammarReport'].user_transcript,
-        corrected_transcript = consolidated_result['GrammarReport'].corrected_transcript,
+        input_transcript = " ".join(consolidated_result['GrammarReport'].user_transcript),
+        corrected_transcript = " ".join(consolidated_result['GrammarReport'].corrected_transcript),
         num_adjective = consolidated_result['GrammarReport'].error_frequency['Adjective'],
         num_adjverb = consolidated_result['GrammarReport'].error_frequency['Adverb'],
         num_preposition = consolidated_result['GrammarReport'].error_frequency['Preposition'],
@@ -66,4 +65,24 @@ def save_results(consolidated_result, video):
         num_fear = consolidated_result['SpeechEmotionReport'].emotion_counts['fear'],
         num_happy = consolidated_result['SpeechEmotionReport'].emotion_counts['happy'],
         num_sad = consolidated_result['SpeechEmotionReport'].emotion_counts['sad']
+    )
+
+    HandGestureSummary.objects.create(
+        video_file = video,
+        score = consolidated_result['PostureandHandReport'].final_hand_score,
+        num_visible = consolidated_result['PostureandHandReport'].action_counts.get('Hands Visible', 0),
+        num_notvisible = consolidated_result['PostureandHandReport'].action_counts.get('Hands Not Visible', 0),
+        num_folded = consolidated_result['PostureandHandReport'].action_counts.get('Hands Folded', 0)
+    )
+
+    PostureSummary.objects.create(
+        video_file = video,
+        score = consolidated_result['PostureandHandReport'].final_posture_score,
+        num_lookingup = consolidated_result['PostureandHandReport'].action_counts.get('Looking Up', 0),
+        num_lookingdown = consolidated_result['PostureandHandReport'].action_counts.get('Looking Down', 0),
+        num_lookingleft = consolidated_result['PostureandHandReport'].action_counts.get('Looking Left', 0),
+        num_lookingright = consolidated_result['PostureandHandReport'].action_counts.get('Looking Right', 0),
+        num_lookingforward = consolidated_result['PostureandHandReport'].action_counts.get('Looking Forward', 0),
+        num_standingstraight = consolidated_result['PostureandHandReport'].action_counts.get('Standing Straight', 0),
+        num_notstandingstraight = consolidated_result['PostureandHandReport'].action_counts.get('Not Standing Straight', 0)
     )

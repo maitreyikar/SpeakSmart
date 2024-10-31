@@ -3,8 +3,6 @@ import subprocess
 import concurrent.futures
 from openai import OpenAI
 import os
-# from dotenv import load_dotenv
-# load_dotenv()
 
 
 def get_audio(src_video, dest_audio):
@@ -18,18 +16,6 @@ def get_transcript(audio_file_path, whisper_model):
     result = whisper_model.transcribe(audio_file_path, fp16=False)
     sent_text = nltk.sent_tokenize(result['text'])
     return sent_text
-    # client = OpenAI(api_key = os.environ.get('OPEN_API_KEY'))
-    # audio_file= open(audio_file_path, "rb")
-    # try:
-    #     result = client.audio.transcriptions.create(
-    #         model="whisper-1", 
-    #         file=audio_file
-    #     )
-    #     sent_text = nltk.sent_tokenize(result['text'])
-    #     return sent_text
-    # except:
-    #     print("Exceeded rate limit of 3 RPM, wait for a while.")
-    #     return []
 
 
 def analyse_video(video_file_name, analysis_models):
@@ -38,7 +24,6 @@ def analyse_video(video_file_name, analysis_models):
 
     get_audio(video_path, audio_path)
     user_transcript = get_transcript(audio_path, analysis_models['Whisper'])
-    print(user_transcript)
     consolidated_result = {}
 
     with concurrent.futures.ThreadPoolExecutor() as executor:
@@ -53,7 +38,9 @@ def analyse_video(video_file_name, analysis_models):
         for future in concurrent.futures.as_completed(futures):
             try:
                 result = future.result()  
-                consolidated_result[type(result).__name__] = result
+                report_type = type(result).__name__
+                print("Generated", report_type)
+                consolidated_result[report_type] = result
             except Exception as exc:
                 print("Generated an exception:", exc)
 

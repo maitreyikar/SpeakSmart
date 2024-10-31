@@ -24,8 +24,6 @@ class DisfluencySummary(models.Model):
     num_word_repetition = models.IntegerField(default=0)
     num_sound_repetition = models.IntegerField(default=0)
 
-    def __str__(self):
-        return f"Username: {self.video_file.user.username}\nScore: {self.score}\nInterjections: {self.num_interjection}\nBlocks: {self.num_block}\nProlongations: {self.num_prolongation}\nWord repetitions: {self.num_word_repetition}\nSound repetitions: {self.num_sound_repetition}\n"
 
 class ClipDisfluency(models.Model):
     video_file = models.ForeignKey(Video, on_delete=models.CASCADE)
@@ -35,9 +33,6 @@ class ClipDisfluency(models.Model):
     num_prolongation = models.IntegerField(default=0)
     num_word_repetition = models.IntegerField(default=0)
     num_sound_repetition = models.IntegerField(default=0)
-
-    def __str__(self):
-        return f"Username: {self.video_file.user.username}\nClip: {self.clip_id}\nScore: {self.score}\nInterjections: {self.num_interjection}\nBlocks: {self.num_block}\nProlongations: {self.num_prolongation}\nWord repetitions: {self.num_word_repetition}\nSound repetitions: {self.num_sound_repetition}\n"
 
 
 class FacialEmotionSummary(models.Model):
