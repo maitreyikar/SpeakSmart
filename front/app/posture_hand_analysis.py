@@ -3,7 +3,7 @@ import cv2
 import mediapipe as mp
 from collections import defaultdict
 
-class ActionReport:
+class PostureandHandReport:
     def __init__(self):
         self.action_counts = defaultdict(int)
         self.sample_frames = {}
@@ -45,17 +45,17 @@ class ActionReport:
 
 
 
-class PoseAndFaceProcessor:
+class PoseAndHandProcessor:
     def __init__(self):
         self.mp_face_mesh = mp.solutions.face_mesh
         self.mp_pose = mp.solutions.pose
         self.face_mesh = self.mp_face_mesh.FaceMesh(min_detection_confidence=0.5, min_tracking_confidence=0.5)
         self.pose = self.mp_pose.Pose(min_detection_confidence=0.5, min_tracking_confidence=0.5)
 
-    def process_video(self, video_path):
+    def get_posture_hand_report(self, video_path):
         cap = cv2.VideoCapture(video_path)
         fps = int(cap.get(cv2.CAP_PROP_FPS))
-        report = ActionReport()
+        report = PostureandHandReport()
         frame_count = 0
 
         while cap.isOpened():
@@ -146,8 +146,3 @@ class PoseAndFaceProcessor:
         report.calculate_score()
         return report
 
-# # Example usage
-# video_path = '/Users/malayshikhar/Desktop/Facial_Emotion/sample2.mp4'
-# processor = PoseAndFaceProcessor()
-# action_report = processor.process_video(video_path)
-# print(action_report)

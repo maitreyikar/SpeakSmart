@@ -24,12 +24,12 @@ class FacialEmotionReport:
         return dict(self.top_emotion_crops)
 
 class FacialEmotionAnalyser:
-    def __init__(self, face_model_path, emotion_model_path):
-        self.face_model = YOLO(face_model_path)  # Face detection
-        self.emotion_model = YOLO(emotion_model_path)  # Emotion detection
+    def __init__(self, modelpath = "analysis_models/"):
+        self.face_model = YOLO(modelpath + "face_detector.pt")  # Face detection
+        self.emotion_model = YOLO(modelpath + "face_emotion_classifier.pt")  # Emotion detection
 
     def detect_faces(self, frame):
-        face_results = self.face_model.predict(source=frame)
+        face_results = self.face_model.predict(source=frame, verbose=False)
         faces = []
         
         for face in face_results[0].boxes:
@@ -43,7 +43,7 @@ class FacialEmotionAnalyser:
         return faces
 
     def detect_emotions(self, cropped_face):
-        emotion_results = self.emotion_model.predict(source=cropped_face)
+        emotion_results = self.emotion_model.predict(source=cropped_face, verbose=False)
         emotions = []
         
         for emotion in emotion_results[0].boxes:
@@ -53,7 +53,7 @@ class FacialEmotionAnalyser:
         
         return emotions
 
-    def process_video(self, video_path):
+    def get_facial_emotion_report(self, video_path):
         video = cv2.VideoCapture(video_path)
         fps = int(video.get(cv2.CAP_PROP_FPS))
         frame_count = 0
