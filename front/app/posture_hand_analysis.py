@@ -7,11 +7,42 @@ class ActionReport:
     def __init__(self):
         self.action_counts = defaultdict(int)
         self.sample_frames = {}
+        self.pos_raw_score = 0
+        self.neg_raw_score = 0
+        self.final_score = 0
 
     def update_count(self, action, frame):
         self.action_counts[action] += 1
         if action not in self.sample_frames:
             self.sample_frames[action] = frame.copy()
+
+    def calculate_score(self,):
+        # Define scoring weights for each action
+        positive_actions = {
+            "Looking Forward": 5,
+            "Hands Folded": 3,
+            "Hands Visible": 3,
+            "Standing Straight": 4
+        }
+        negative_actions = {
+            "Looking Left": 4,
+            "Looking Right": 4,
+            "Looking Up": 3,
+            "Looking Down": 2,
+            "Hands Not Visible": 6,
+            "Not Standing Straight": 8
+        }
+
+        # Calculate raw score
+        for action, count in self.action_counts.items():
+            if action in positive_actions:
+                self.pos_raw_score += positive_actions[action] * count
+            elif action in negative_actions:
+                self.neg_raw_score += negative_actions[action] * count
+
+        max_possible_score = self.pos_raw_score + self.neg_raw_score
+        self.final_score = (self.pos_raw_score / max_possible_score)  * 10
+
 
 
 class PoseAndFaceProcessor:
@@ -112,11 +143,11 @@ class PoseAndFaceProcessor:
             frame_count += 1
 
         cap.release()
+        report.calculate_score()
         return report
 
 # # Example usage
-# video_path = '/Users/malayshikhar/Desktop/Facial_Emotion/sample.mp4'
+# video_path = '/Users/malayshikhar/Desktop/Facial_Emotion/sample2.mp4'
 # processor = PoseAndFaceProcessor()
 # action_report = processor.process_video(video_path)
-
-
+# print(action_report)
