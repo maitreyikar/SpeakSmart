@@ -2,4 +2,3 @@ analysis_models/
 videos/
 audios/
 **/__pycache__/
-.env
