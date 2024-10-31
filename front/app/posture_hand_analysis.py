@@ -7,9 +7,12 @@ class PostureandHandReport:
     def __init__(self):
         self.action_counts = defaultdict(int)
         self.sample_frames = {}
-        self.pos_raw_score = 0
-        self.neg_raw_score = 0
-        self.final_score = 0
+        self.pos_posture_raw_score = 0
+        self.neg_posture_raw_score = 0
+        self.pos_hand_raw_score = 0
+        self.neg_hand_raw_score = 0
+        self.final_posture_score = 0
+        self.final_hand_score = 0
 
     def update_count(self, action, frame):
         self.action_counts[action] += 1
@@ -18,31 +21,39 @@ class PostureandHandReport:
 
     def calculate_score(self,):
         # Define scoring weights for each action
-        positive_actions = {
+        positive_posture_actions = {
             "Looking Forward": 5,
-            "Hands Folded": 3,
-            "Hands Visible": 3,
             "Standing Straight": 4
         }
-        negative_actions = {
-            "Looking Left": 4,
-            "Looking Right": 4,
-            "Looking Up": 5,
-            "Looking Down": 5,
-            "Hands Not Visible": 8,
-            "Not Standing Straight": 8
+        negative_posture_actions = {
+            "Looking Left": 1,
+            "Looking Right": 1,
+            "Looking Up": 1,
+            "Looking Down": 1,
+            "Not Standing Straight": 1
         }
-
+        positive_hand_actions = {
+            "Hands Folded": 3,
+            "Hands Visible": 3        }
+        negative_hand_actions = {
+            "Hands Not Visible": 1
+        }
         # Calculate raw score
         for action, count in self.action_counts.items():
-            if action in positive_actions:
-                self.pos_raw_score += positive_actions[action] * count
-            elif action in negative_actions:
-                self.neg_raw_score += negative_actions[action] * count
+            if action in positive_posture_actions:
+                self.pos_posture_raw_score += positive_posture_actions[action] * count
+            elif action in negative_posture_actions:
+                self.neg_posture_raw_score += negative_posture_actions[action] * count
+            if action in positive_hand_actions:
+                self.pos_hand_raw_score += positive_hand_actions[action] * count
+            elif action in negative_hand_actions:
+                self.neg_hand_raw_score += negative_hand_actions[action] * count
 
-        max_possible_score = self.pos_raw_score + self.neg_raw_score
-        self.final_score = (self.pos_raw_score / max_possible_score)  * 10
+        max_possible_posture_score = self.pos_posture_raw_score + self.neg_posture_raw_score
+        self.final_posture_score = (self.pos_posture_raw_score / max_possible_posture_score)  * 10
 
+        max_possible_hand_score = self.pos_hand_raw_score + self.neg_hand_raw_score
+        self.final_hand_score = (self.pos_hand_raw_score / max_possible_hand_score)  * 10
 
 
 class PoseAndHandProcessor:
@@ -145,4 +156,3 @@ class PoseAndHandProcessor:
         cap.release()
         report.calculate_score()
         return report
-
