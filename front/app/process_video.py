@@ -1,57 +1,53 @@
-import whisper
 import nltk
-#from moviepy.editor import VideoFileClip
 import subprocess
 import concurrent.futures
+from openai import OpenAI
 import os
-import sys
-
-sys.path.append(os.path.abspath('front/app/'))
-
-
-from disfluency_analysis import DisfluencyAnalyser
-from facial_emotion_analysis import FacialEmotionAnalyser
-from grammar_analysis import GrammarAnalyser
-from posture_hand_analysis import PoseAndHandProcessor
-from speech_emotion_analysis import SpeechEmotionAnalyser
-
-model_path = "../analysis_models/"
-disf = DisfluencyAnalyser(model_path)
-fer = FacialEmotionAnalyser(model_path)
-gram = GrammarAnalyser(model_path)
-poshand = PoseAndHandProcessor()
-speechemo = SpeechEmotionAnalyser(model_path)
+# from dotenv import load_dotenv
+# load_dotenv()
 
 
 def get_audio(src_video, dest_audio):
     subprocess.run(
-        ["ffmpeg", "-i", src_video, "-q:a", "0", "-map", "a", dest_audio],
+        ["ffmpeg", '-y', "-i", src_video, "-q:a", "0", "-map", "a", dest_audio],
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL
     )
 
-def get_transcript(audio_file_path):
-    model = whisper.load_model("base")
-    result = model.transcribe(audio_file_path, fp16=False)
+def get_transcript(audio_file_path, whisper_model):
+    result = whisper_model.transcribe(audio_file_path, fp16=False)
     sent_text = nltk.sent_tokenize(result['text'])
     return sent_text
+    # client = OpenAI(api_key = os.environ.get('OPEN_API_KEY'))
+    # audio_file= open(audio_file_path, "rb")
+    # try:
+    #     result = client.audio.transcriptions.create(
+    #         model="whisper-1", 
+    #         file=audio_file
+    #     )
+    #     sent_text = nltk.sent_tokenize(result['text'])
+    #     return sent_text
+    # except:
+    #     print("Exceeded rate limit of 3 RPM, wait for a while.")
+    #     return []
 
 
-def analyse_video(video_file_name):
+def analyse_video(video_file_name, analysis_models):
     video_path = "media/videos/" + video_file_name
     audio_path = "media/audios/" + video_file_name[:-4] + ".mp3"
 
     get_audio(video_path, audio_path)
-    user_transcript = get_transcript(audio_path)
+    user_transcript = get_transcript(audio_path, analysis_models['Whisper'])
+    print(user_transcript)
     consolidated_result = {}
 
-    with concurrent.futures.ProcessPoolExecutor() as executor:
+    with concurrent.futures.ThreadPoolExecutor() as executor:
         futures = [
-            executor.submit(disf.get_disfluency_report(audio_path)),
-            executor.submit(fer.get_facial_emotion_report(video_path)),
-            executor.submit(gram.get_grammar_report(user_transcript)),
-            executor.submit(poshand.get_posture_hand_report(video_path)),
-            executor.submit(speechemo.get_speech_emotion_report(audio_path)),
+            executor.submit(analysis_models['DisfluencyAnalyser'].get_disfluency_report, audio_path),
+            executor.submit(analysis_models['FacialEmotionAnalyser'].get_facial_emotion_report, video_path),
+            executor.submit(analysis_models['GrammarAnalyser'].get_grammar_report, user_transcript),
+            executor.submit(analysis_models['PoseAndHandProcessor'].get_posture_hand_report, video_path),
+            executor.submit(analysis_models['SpeechEmotionAnalyser'].get_speech_emotion_report, audio_path),
         ]
 
         for future in concurrent.futures.as_completed(futures):
@@ -64,11 +60,13 @@ def analyse_video(video_file_name):
     return consolidated_result
 
 
-res = analyse_video("plswork.mp4")
 
-print(res['DisfluencyReport'].__dict__)
-print(res['GrammarReport'].__dict__)
-print(res['SpeechEmotionReport'].__dict__)
+
+# res = analyse_video("plswork.mp4", None)
+
+# print(res['DisfluencyReport'].__dict__)
+# print(res['GrammarReport'].__dict__)
+# print(res['SpeechEmotionReport'].__dict__)
 
 
 

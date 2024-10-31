@@ -40,7 +40,7 @@ class GrammarReport():
 
 class GrammarAnalyser():
 
-    def __init__(self, modelpath = "../analysis_models/"):
+    def __init__(self, modelpath = "analysis_models/"):
         classifier_name = modelpath + "sentence_classifier"
         self.classifier_tokenizer = RobertaTokenizer.from_pretrained('roberta-base')
         self.classifier = RobertaForSequenceClassification.from_pretrained(classifier_name)

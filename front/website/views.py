@@ -6,8 +6,11 @@ from django.contrib.auth.decorators import login_required
 from .models import *
 from .forms import SignUpForm
 from django.utils import timezone
+import time
 
 from app.process_video import analyse_video
+from .apps import WebsiteConfig
+
 
 def home(request):
     if request.method == 'POST':
@@ -29,8 +32,17 @@ def upload_video(request):
     if request.method == 'POST' and request.FILES['video_file']:
         video_file = request.FILES['video_file']
         video = Video.objects.create(user=request.user, video_file=video_file, uploaded_at=timezone.now())
+        
+        start = time.time()
+        consolidated_result = analyse_video(video_file.name, WebsiteConfig.analysis_models)
+        end = time.time()
+        print("time taken: ", end - start)
+        for key in consolidated_result.keys():
+            print(consolidated_result[key].__dict__)
+
         messages.success(request, "Video uploaded successfully!")
         return redirect('progress')
+    
     return render(request, 'upload_video.html')
 
 @login_required

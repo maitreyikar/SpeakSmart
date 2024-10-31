@@ -47,7 +47,7 @@ class SpeechEmotionReport:
 
 # Class to handle audio processing and emotion detection
 class SpeechEmotionAnalyser:
-    def __init__(self, modelpath = "../analysis_models/"):
+    def __init__(self, modelpath = "analysis_models/"):
         input_dim = 13 + 12 + 128 + 7 + 6  # Example feature dimensions
         hidden_dim = 128
         output_dim = 6  # Example: 6 emotions

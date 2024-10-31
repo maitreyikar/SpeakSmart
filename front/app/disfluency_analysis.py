@@ -129,7 +129,7 @@ class DisfluencyReport():
         
             
 class DisfluencyAnalyser():
-    def __init__(self, modelpath = "../analysis_models/"):
+    def __init__(self, modelpath = "analysis_models/"):
         embedding_model_name = "facebook/wav2vec2-base-960h"
         embedding_model = Wav2Vec2Model.from_pretrained(embedding_model_name)
         embedding_processor = Wav2Vec2Processor.from_pretrained("facebook/wav2vec2-base-960h")
