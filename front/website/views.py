@@ -8,7 +8,8 @@ from .forms import SignUpForm
 from django.utils import timezone
 import time
 
-from app.process_video import analyse_video
+from core.process_video import analyse_video
+from core.save_result import *
 from .apps import WebsiteConfig
 
 
@@ -37,8 +38,10 @@ def upload_video(request):
         consolidated_result = analyse_video(video_file.name, WebsiteConfig.analysis_models)
         end = time.time()
         print("time taken: ", end - start)
-        for key in consolidated_result.keys():
-            print(consolidated_result[key].__dict__)
+        # for key in consolidated_result.keys():
+        #     print(consolidated_result[key].__dict__)
+
+        save_results(consolidated_result, video)
 
         messages.success(request, "Video uploaded successfully!")
         return redirect('progress')

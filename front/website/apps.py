@@ -1,11 +1,11 @@
 from django.apps import AppConfig
 
 import whisper
-from app.disfluency_analysis import DisfluencyAnalyser
-from app.facial_emotion_analysis import FacialEmotionAnalyser
-from app.grammar_analysis import GrammarAnalyser
-from app.posture_hand_analysis import PoseAndHandProcessor
-from app.speech_emotion_analysis import SpeechEmotionAnalyser
+from core.disfluency_analysis import DisfluencyAnalyser
+from core.facial_emotion_analysis import FacialEmotionAnalyser
+from core.grammar_analysis import GrammarAnalyser
+from core.posture_hand_analysis import PoseAndHandProcessor
+from core.speech_emotion_analysis import SpeechEmotionAnalyser
 from concurrent.futures import ThreadPoolExecutor
 
 

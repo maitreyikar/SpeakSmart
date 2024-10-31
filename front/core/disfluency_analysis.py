@@ -114,6 +114,7 @@ class DisfluencyReport():
         self.num_disfluencies = 0
         self.clip_wise_frequency = clip_disfluencies
         self.frequency = dict(functools.reduce(operator.add, map(collections.Counter, [d[1] for d in self.clip_wise_frequency])))
+        self.most_frequent = ""
         
         max_freq = max(self.frequency.values())
         for key, value in self.frequency.items():
