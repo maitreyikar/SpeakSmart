@@ -27,9 +27,9 @@ class PostureandHandReport:
         negative_actions = {
             "Looking Left": 4,
             "Looking Right": 4,
-            "Looking Up": 3,
-            "Looking Down": 2,
-            "Hands Not Visible": 6,
+            "Looking Up": 5,
+            "Looking Down": 5,
+            "Hands Not Visible": 8,
             "Not Standing Straight": 8
         }
 
