@@ -224,7 +224,7 @@
 
     @media (max-width: 768px) {
         .page-wrapper {
-            padding: 3vh 4vw;
+            padding: 2vh 2vw;
         }
 
         .hero-section {
@@ -255,8 +255,8 @@
         }
     }
 </style>
-
 <div class="page-wrapper">
+    {% if user.is_authenticated %}
     <div class="main-content">
         <div class="hero-section">
             <h1>SpeakSmart</h1>
@@ -312,6 +312,7 @@
 
         <p class="footer-text">Experience the next generation of sentiment analysis and language enhancement</p>
     </div>
+    {% endif %}
     {% if not user.is_authenticated %}
     <h1>Login</h1>
     <br/>
