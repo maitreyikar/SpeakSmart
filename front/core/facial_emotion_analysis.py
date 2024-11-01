@@ -4,18 +4,20 @@ import cv2
 
 class FacialEmotionReport:
     def __init__(self):
-        self.emotion_counts = Counter()
-        self.top_emotion_crops = defaultdict(list)
+        self.emotion_counts = {}
+        # self.top_emotion_crops = defaultdict(list)
         
     def update_statistics(self, emotions, cropped_face):
         for emotion in emotions:
+            if emotion not in self.emotion_counts:
+                self.emotion_counts[emotion] = 0
             self.emotion_counts[emotion] += 1
             
-        top_3_emotions = [emotion for emotion, _ in self.emotion_counts.most_common(3)]
-        for emotion in top_3_emotions:
-            if emotion in emotions:
-                if len(self.top_emotion_crops[emotion]) < 3:
-                    self.top_emotion_crops[emotion].append(cropped_face.copy())
+        # top_3_emotions = [emotion for emotion, _ in self.emotion_counts.most_common(3)]
+        # for emotion in top_3_emotions:
+        #     if emotion in emotions:
+        #         if len(self.top_emotion_crops[emotion]) < 3:
+        #             self.top_emotion_crops[emotion].append(cropped_face.copy())
                     
     def get_statistics(self):
         return dict(self.emotion_counts)

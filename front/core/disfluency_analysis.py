@@ -124,8 +124,16 @@ class DisfluencyReport():
         
         self.num_disfluencies = sum(self.frequency.values())
         
-        self.score = math.ceil(round((len(self.clip_wise_frequency) * 5 - self.num_disfluencies) / (len(self.clip_wise_frequency) * 5), 3) * 10)
+        if self.num_disfluencies == 0:
+            self.score = 10
+        else:
+            self.score = math.ceil(round((len(self.clip_wise_frequency) * 5 - self.num_disfluencies) / (len(self.clip_wise_frequency) * 5), 3) * 10)
 
+        if self.score < 10:
+            increment = (10 - self.score) * 0.5  
+            new_value = self.score + increment
+            self.score =  min(new_value, 10)
+            
         
             
 class DisfluencyAnalyser():
@@ -157,11 +165,11 @@ class DisfluencyAnalyser():
         self.models = {
             "wav2vecmodel": embedding_model,
             "wav2vecprocessor": embedding_processor,
-            "prolongation": prolongation_model,
-            "interjection": interjection_model,
-            "block": block_model,
-            "wordrep": wrep_model,
-            "soundrep": srep_model
+            "Prolongation": prolongation_model,
+            "Interjection": interjection_model,
+            "Block": block_model,
+            "WordRepetition": wrep_model,
+            "SoundRepetition": srep_model
         }
 
     def split_file(self, file_path, clip_duration=3.0, target_sample_rate=16000):

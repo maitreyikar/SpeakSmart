@@ -9,6 +9,7 @@ class Video(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE)
     video_file = models.FileField(upload_to='videos/')
     uploaded_at = models.DateTimeField(auto_now_add=True)
+    final_score = models.FloatField(default=0)
 
     def __str__(self):
         return f"{self.user.username} - {self.uploaded_at}"
@@ -61,6 +62,7 @@ class GrammarSummary(models.Model):
     num_noun = models.IntegerField(default=0)
     num_pronoun = models.IntegerField(default=0)
     num_conjunction = models.IntegerField(default=0)
+    num_miscellaneous = models.IntegerField(default=0)
     num_missing = models.IntegerField(default=0)
     num_replaced = models.IntegerField(default=0)
     num_unnecessary = models.IntegerField(default=0)

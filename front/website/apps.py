@@ -8,6 +8,8 @@ from core.posture_hand_analysis import PoseAndHandProcessor
 from core.speech_emotion_analysis import SpeechEmotionAnalyser
 from concurrent.futures import ThreadPoolExecutor
 
+import os
+
 
 class WebsiteConfig(AppConfig):
     default_auto_field = 'django.db.models.BigAutoField'
@@ -23,3 +25,8 @@ class WebsiteConfig(AppConfig):
 
     analysis_models = {cls.__name__: model for cls, model in zip(model_classes, models)}
     analysis_models['Whisper'] = whisper.load_model("base")
+
+    if not os.path.exists("media/audios"): 
+        os.makedirs("media/audios") 
+    if not os.path.exists("media/videos"): 
+        os.makedirs("media/videos") 
