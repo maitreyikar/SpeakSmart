@@ -5,8 +5,8 @@ from collections import defaultdict
 
 class PostureandHandReport:
     def __init__(self):
-        self.action_counts = defaultdict(int)
-        self.sample_frames = {}
+        self.action_counts = {}
+        #self.sample_frames = {}
         self.pos_posture_raw_score = 0
         self.neg_posture_raw_score = 0
         self.pos_hand_raw_score = 0
@@ -15,9 +15,11 @@ class PostureandHandReport:
         self.final_hand_score = 0
 
     def update_count(self, action, frame):
+        if action not in self.action_counts:
+            self.action_counts[action] = 0
         self.action_counts[action] += 1
-        if action not in self.sample_frames:
-            self.sample_frames[action] = frame.copy()
+        # if action not in self.sample_frames:
+        #     self.sample_frames[action] = frame.copy()
 
     def calculate_score(self,):
         # Define scoring weights for each action

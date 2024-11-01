@@ -1,8 +1,7 @@
 import nltk
 import subprocess
 import concurrent.futures
-from openai import OpenAI
-import os
+import pickle
 
 
 def get_audio(src_video, dest_audio):
@@ -18,6 +17,16 @@ def get_transcript(audio_file_path, whisper_model):
     sent_text = nltk.sent_tokenize(result['text'])
     print(sent_text)
     return sent_text
+
+def compute_final_score(consolidated_result):
+    return round(
+        (consolidated_result['DisfluencyReport'].score + 
+        consolidated_result['GrammarReport'].score + 
+        consolidated_result['SpeechEmotionReport'].get_average_nervousness() / 10 + 
+        consolidated_result['PostureandHandReport'].final_hand_score + 
+        consolidated_result['PostureandHandReport'].final_posture_score) / 5
+    , 2)
+    
 
 
 def analyse_video(video_file_name, analysis_models):
@@ -46,16 +55,20 @@ def analyse_video(video_file_name, analysis_models):
             except Exception as exc:
                 print("Generated an exception:", exc)
 
+    final_score = compute_final_score(consolidated_result)
+    consolidated_result['FinalScore'] = final_score
+    print("FINAL SCORE: ", final_score)
+
+    try:
+        with open('consolidated_result.pkl', 'wb') as file:
+            pickle.dump(consolidated_result, file)
+    except Exception as e:
+        print(e)
+
+
     return consolidated_result
 
 
-
-
-# res = analyse_video("plswork.mp4", None)
-
-# print(res['DisfluencyReport'].__dict__)
-# print(res['GrammarReport'].__dict__)
-# print(res['SpeechEmotionReport'].__dict__)
 
 
 

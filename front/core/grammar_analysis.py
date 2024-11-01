@@ -4,7 +4,6 @@ import errant
 import spacy
 import copy
 
-
 class GrammarReport():
     error_names = {"ADJ:FORM": "Adjective", "ADV": "Adverb", "DET": "Determinant", "CONJ": "Conjunction", "PREP": "Preposition", "VERB:FORM": "Verb Form", "VERB:SVA": "Subject Verb Agreement", "VERB:TENSE": "Verb Tense", "NOUN": "Noun", "PRON": "Pronoun"}        
     occurence_names = {"M": "Missing", "R": "Replaced", "U": "Unnecessary"}
@@ -14,6 +13,7 @@ class GrammarReport():
         self.corrected_transcript = copy.deepcopy(user_transcript)
         self.score = 0
         self.error_frequency = dict(zip(GrammarReport.error_names.values(), [0]*10))
+        self.error_frequency['Miscellaneous'] = 0
         self.occurence_frequency = dict(zip(GrammarReport.occurence_names.values(), [0]*3))
         self.num_total_words = 0
         self.num_incorrect_words = 0
@@ -25,7 +25,8 @@ class GrammarReport():
             occ, err = annot.type.split(":", 1)
             try:
                 self.error_frequency[GrammarReport.error_names[err]] += 1
-            except KeyError: # miscelleanous error
+            except KeyError: # miscellaneous error
+                self.error_frequency['Miscellaneous'] += 1
                 self.occurence_frequency[GrammarReport.occurence_names[occ]] += 1
             finally:
                 self.num_incorrect_words += len(annot.o_str.split(" "))
@@ -84,7 +85,6 @@ class GrammarAnalyser():
             is_correct = self.classify_sentence(user_transcript[i], device)
             if not is_correct:
                 corrected = self.generate_correct_sentence([user_transcript[i]])[0]
-                print(type(corrected))
                 res = self.annotate_pair([user_transcript[i], corrected[0]])
                 if res:
                     report.update_metrics(i, corrected, res)

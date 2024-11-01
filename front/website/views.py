@@ -2,7 +2,7 @@
 from django.shortcuts import render, redirect
 from django.contrib.auth import authenticate, login, logout
 from django.contrib import messages
-from django.contrib.auth.decorators import login_required
+from django.contrib.auth.decorators import login_required, user_passes_test
 from .models import *
 from .forms import SignUpForm
 from django.utils import timezone
@@ -11,6 +11,7 @@ from django.db.models import Avg, Sum
 from core.process_video import analyse_video
 from core.save_result import save_results
 from .apps import WebsiteConfig
+import pickle
 
 
 def home(request):
@@ -29,6 +30,13 @@ def home(request):
 
 
 @login_required
+@user_passes_test(lambda user: user.is_staff)
+def view_result(request):
+    with open('consolidated_result.pkl', 'rb') as file:
+        result = pickle.load(file)
+    return render(request, "result.html", {'result': result})
+
+@login_required
 def upload_video(request):
     if request.method == 'POST' and request.FILES['video_file']:
         video_file = request.FILES['video_file']
@@ -43,7 +51,7 @@ def upload_video(request):
 
 
         messages.success(request, "Video uploaded successfully!")
-        return redirect('progress')
+        return render(request, "result.html", {'result': consolidated_result})
     
     return render(request, 'upload_video.html')
 
@@ -53,6 +61,11 @@ def logout_user(request):
     messages.success(request, "You have been logged out!")
     return redirect('home')
 
+
+@login_required
+def progress(request):
+    videos = Video.objects.filter(user=request.user).order_by('-uploaded_at')
+    return render(request, 'progress.html', {'videos': videos})
 def register_user(request):
     if request.method == 'POST':
         form = SignUpForm(request.POST)

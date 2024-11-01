@@ -21,7 +21,7 @@ class BiLSTMModel(torch.nn.Module):
 # Class to handle analysis results
 class SpeechEmotionReport:
     def __init__(self):
-        self.emotions = ['anger', 'calm', 'excited', 'fear', 'happy', 'sad']
+        self.emotions = ['Anger', 'Calm', 'Excited', 'Fear', 'Happy', 'Sad']
         self.emotion_counts = {emotion: 0 for emotion in self.emotions}  # Initialize all emotions with 0
         self.nervousness_scores = []
         self.stress_levels = []
@@ -101,7 +101,7 @@ class SpeechEmotionAnalyser:
             probabilities = F.softmax(outputs, dim=1)
             predicted = torch.argmax(probabilities, dim=1)
 
-        emotions = ['anger', 'calm', 'excited', 'fear', 'happy', 'sad']
+        emotions = ['Anger', 'Calm', 'Excited', 'Fear', 'Happy', 'Sad']
         predicted_emotion = emotions[predicted.item()]
         return predicted_emotion, nervousness_score, stress_level
 
