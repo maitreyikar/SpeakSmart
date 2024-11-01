@@ -2,6 +2,7 @@ from transformers import RobertaTokenizer, RobertaForSequenceClassification, T5T
 import torch
 import errant
 import spacy
+import copy
 
 
 class GrammarReport():
@@ -10,7 +11,7 @@ class GrammarReport():
 
     def __init__(self, user_transcript):
         self.user_transcript = user_transcript
-        self.corrected_transcript = user_transcript
+        self.corrected_transcript = copy.deepcopy(user_transcript)
         self.score = 0
         self.error_frequency = dict(zip(GrammarReport.error_names.values(), [0]*10))
         self.occurence_frequency = dict(zip(GrammarReport.occurence_names.values(), [0]*3))
@@ -25,7 +26,7 @@ class GrammarReport():
             try:
                 self.error_frequency[GrammarReport.error_names[err]] += 1
             except KeyError: # miscelleanous error
-                self.occurence_frequency[GrammarAnalyser.occurence_names[occ]] += 1
+                self.occurence_frequency[GrammarReport.occurence_names[occ]] += 1
             finally:
                 self.num_incorrect_words += len(annot.o_str.split(" "))
 
@@ -82,7 +83,8 @@ class GrammarAnalyser():
             report.num_total_words += len(user_transcript[i].split(" "))
             is_correct = self.classify_sentence(user_transcript[i], device)
             if not is_correct:
-                corrected = self.generate_correct_sentence([user_transcript[i]])
+                corrected = self.generate_correct_sentence([user_transcript[i]])[0]
+                print(type(corrected))
                 res = self.annotate_pair([user_transcript[i], corrected[0]])
                 if res:
                     report.update_metrics(i, corrected, res)
