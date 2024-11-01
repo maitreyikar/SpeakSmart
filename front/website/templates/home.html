@@ -13,7 +13,9 @@
         --text-secondary: #64748B;
         --success: #10B981;
     }
-
+    body {
+        background:whitesmoke
+    }
     * {
         margin: 0;
         padding: 0;
@@ -26,7 +28,7 @@
         background: linear-gradient(135deg, #F8FAFC 0%, #EEF2FF 100%);
         display: flex;
         flex-direction: column;
-        padding: 4vh 5vw;
+        padding: 0.5vh 2vw;
     }
 
     .main-content {
@@ -36,15 +38,15 @@
         max-width: 1800px;
         margin: 0 auto;
         width: 100%;
-        gap: 1vh;
+        /* gap: 1vh; */
     }
 
     .hero-section {
         text-align: center;
-        padding: 0.5vh 2vw;
+        padding: 0.5vh 1vw;
         background: linear-gradient(180deg, rgba(79, 70, 229, 0.08) 0%, rgba(99, 102, 241, 0.03) 100%);
         border-radius: 32px;
-        margin-bottom: 2vh;
+        /* margin-bottom: 1vh; */
         position: relative;
         overflow: hidden;
     }
@@ -168,7 +170,7 @@
     }
 
     .button {
-        padding: 1rem 2rem;
+        padding: 1rem 1rem;
         font-size: clamp(0.95rem, 1.1vw, 1.1rem);
         font-weight: 600;
         border: none;
@@ -210,21 +212,21 @@
         font-weight: 500;
     }
 
-    @media (max-width: 1400px) {
+    @media (max-width: 2400px) {
         .features-grid {
             grid-template-columns: repeat(3, 1fr);
         }
     }
 
-    @media (max-width: 1024px) {
+    @media (max-width: 1624px) {
         .features-grid {
-            grid-template-columns: repeat(2, 1fr);
+            grid-template-columns: repeat(5, 1fr);
         }
     }
 
     @media (max-width: 768px) {
         .page-wrapper {
-            padding: 3vh 4vw;
+            padding: 2vh 2vw;
         }
 
         .hero-section {
@@ -255,8 +257,8 @@
         }
     }
 </style>
-
 <div class="page-wrapper">
+    {% if user.is_authenticated %}
     <div class="main-content">
         <div class="hero-section">
             <h1>SpeakSmart</h1>
@@ -312,6 +314,7 @@
 
         <p class="footer-text">Experience the next generation of sentiment analysis and language enhancement</p>
     </div>
+    {% endif %}
     {% if not user.is_authenticated %}
     <h1>Login</h1>
     <br/>
