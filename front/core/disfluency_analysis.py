@@ -109,16 +109,12 @@ class CNNBinaryClassifier2(nn.Module):
         return x
 
 class DisfluencyReport():
-    
-    score = 0
-    most_frequent = ""
-    frequency = {}
-    clip_wise_frequency = []
-    num_disfluencies = 0
 
     def __init__(self, clip_disfluencies):
+        self.num_disfluencies = 0
         self.clip_wise_frequency = clip_disfluencies
         self.frequency = dict(functools.reduce(operator.add, map(collections.Counter, [d[1] for d in self.clip_wise_frequency])))
+        self.most_frequent = ""
         
         max_freq = max(self.frequency.values())
         for key, value in self.frequency.items():
@@ -126,35 +122,36 @@ class DisfluencyReport():
                 self.most_frequent = key
                 break
         
-        for clip in self.clip_wise_frequency:
-            self.num_disfluencies += sum(clip[1].values())
+        self.num_disfluencies = sum(self.frequency.values())
         
         self.score = math.ceil(round((len(self.clip_wise_frequency) * 5 - self.num_disfluencies) / (len(self.clip_wise_frequency) * 5), 3) * 10)
+
+        
             
 class DisfluencyAnalyser():
-    def __init__(self, modelpath = "../analysis_models/"):
+    def __init__(self, modelpath = "analysis_models/"):
         embedding_model_name = "facebook/wav2vec2-base-960h"
         embedding_model = Wav2Vec2Model.from_pretrained(embedding_model_name)
         embedding_processor = Wav2Vec2Processor.from_pretrained("facebook/wav2vec2-base-960h")
 
         prolongation_model = CNNBinaryClassifier()
-        checkpoint = torch.load(modelpath + "prolongation_detector.pth", weights_only = True)
+        checkpoint = torch.load(modelpath + "prolongation_detector.pth", weights_only = True, map_location="cpu")
         prolongation_model.load_state_dict(checkpoint['model_state_dict'])
 
         interjection_model = CNNBinaryClassifier()
-        checkpoint = torch.load(modelpath + "interjection_detector.pth", weights_only = True)
+        checkpoint = torch.load(modelpath + "interjection_detector.pth", weights_only = True, map_location="cpu")
         interjection_model.load_state_dict(checkpoint['model_state_dict'])
 
         block_model = CNNBinaryClassifier()
-        checkpoint = torch.load(modelpath + "block_detector.pth", weights_only = True)
+        checkpoint = torch.load(modelpath + "block_detector.pth", weights_only = True, map_location="cpu")
         block_model.load_state_dict(checkpoint['model_state_dict'])
 
         wrep_model = CNNBinaryClassifier2()
-        checkpoint = torch.load(modelpath + "wordrep_detector.pth", weights_only = True)
+        checkpoint = torch.load(modelpath + "wordrep_detector.pth", weights_only = True, map_location="cpu")
         wrep_model.load_state_dict(checkpoint['model_state_dict'])
 
         srep_model = CNNBinaryClassifier2()
-        checkpoint = torch.load(modelpath + "soundrep_detector.pth", weights_only = True)
+        checkpoint = torch.load(modelpath + "soundrep_detector.pth", weights_only = True, map_location="cpu")
         srep_model.load_state_dict(checkpoint['model_state_dict'])
 
         self.models = {
@@ -188,14 +185,13 @@ class DisfluencyAnalyser():
                 if key != "wav2vecprocessor" and key != "wav2vecmodel":
                     outputs = self.models[key](torch.unsqueeze(clip_embedding, dim=0))
                     res[key] = torch.max(outputs, 1)[1].item()
-                    
-            return ((i, i + 3), res)
+            return (i, res)
 
         except Exception as e:
             return None
           
     def get_disfluency_report(self, audio_file_path):
         clips = self.split_file(audio_file_path)
-        res = Parallel(n_jobs=len(clips), prefer="threads")(delayed(self.analyse_clip)(i, clip, self.models) for i, clip in enumerate(clips))
+        res = Parallel(n_jobs=len(clips), prefer="threads")(delayed(self.analyse_clip)(i, clip) for i, clip in enumerate(clips))
         return DisfluencyReport(res)
 

@@ -3,28 +3,70 @@ import cv2
 import mediapipe as mp
 from collections import defaultdict
 
-class ActionReport:
+class PostureandHandReport:
     def __init__(self):
         self.action_counts = defaultdict(int)
         self.sample_frames = {}
+        self.pos_posture_raw_score = 0
+        self.neg_posture_raw_score = 0
+        self.pos_hand_raw_score = 0
+        self.neg_hand_raw_score = 0
+        self.final_posture_score = 0
+        self.final_hand_score = 0
 
     def update_count(self, action, frame):
         self.action_counts[action] += 1
         if action not in self.sample_frames:
             self.sample_frames[action] = frame.copy()
 
+    def calculate_score(self,):
+        # Define scoring weights for each action
+        positive_posture_actions = {
+            "Looking Forward": 5,
+            "Standing Straight": 4
+        }
+        negative_posture_actions = {
+            "Looking Left": 1,
+            "Looking Right": 1,
+            "Looking Up": 1,
+            "Looking Down": 1,
+            "Not Standing Straight": 1
+        }
+        positive_hand_actions = {
+            "Hands Folded": 3,
+            "Hands Visible": 3        }
+        negative_hand_actions = {
+            "Hands Not Visible": 1
+        }
+        # Calculate raw score
+        for action, count in self.action_counts.items():
+            if action in positive_posture_actions:
+                self.pos_posture_raw_score += positive_posture_actions[action] * count
+            elif action in negative_posture_actions:
+                self.neg_posture_raw_score += negative_posture_actions[action] * count
+            if action in positive_hand_actions:
+                self.pos_hand_raw_score += positive_hand_actions[action] * count
+            elif action in negative_hand_actions:
+                self.neg_hand_raw_score += negative_hand_actions[action] * count
 
-class PoseAndFaceProcessor:
+        max_possible_posture_score = self.pos_posture_raw_score + self.neg_posture_raw_score
+        self.final_posture_score = (self.pos_posture_raw_score / max_possible_posture_score)  * 10
+
+        max_possible_hand_score = self.pos_hand_raw_score + self.neg_hand_raw_score
+        self.final_hand_score = (self.pos_hand_raw_score / max_possible_hand_score)  * 10
+
+
+class PoseAndHandProcessor:
     def __init__(self):
         self.mp_face_mesh = mp.solutions.face_mesh
         self.mp_pose = mp.solutions.pose
         self.face_mesh = self.mp_face_mesh.FaceMesh(min_detection_confidence=0.5, min_tracking_confidence=0.5)
         self.pose = self.mp_pose.Pose(min_detection_confidence=0.5, min_tracking_confidence=0.5)
 
-    def process_video(self, video_path):
+    def get_posture_hand_report(self, video_path):
         cap = cv2.VideoCapture(video_path)
         fps = int(cap.get(cv2.CAP_PROP_FPS))
-        report = ActionReport()
+        report = PostureandHandReport()
         frame_count = 0
 
         while cap.isOpened():
@@ -112,11 +154,5 @@ class PoseAndFaceProcessor:
             frame_count += 1
 
         cap.release()
+        report.calculate_score()
         return report
-
-# # Example usage
-# video_path = '/Users/malayshikhar/Desktop/Facial_Emotion/sample.mp4'
-# processor = PoseAndFaceProcessor()
-# action_report = processor.process_video(video_path)
-
-

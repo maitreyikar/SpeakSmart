@@ -1,4 +1,4 @@
-{% extends 'base.html'%}
+{% extends 'base.html' %}
 
 {% block content %}
 
@@ -9,83 +9,148 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Upload Video</title>
     <style>
-        /* Background and font styling */
+        /* Light background for the page */
+        body {
+            background-color: #f4f8fb;
+            font-family: Arial, sans-serif;
+        }
 
-        /* Container box styling */
+        /* Centering the container */
         .upload-container {
-            background-color: #C3AED6;
-            padding: 20px;
-            border-radius: 10px;
-            box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.2);
+            background-color: #ffffff;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            max-width: 450px;
+            margin: 50px auto;
             text-align: center;
-            max-width: 400px;
-            width: 100%; 
         }
 
-        /* Header */
+        /* Header styling */
         h2 {
-            color: #7C5DA5;
+            color: #333333;
+            font-size: 24px;
             margin-bottom: 20px;
+            font-weight: 600;
         }
 
-        /* Form styling */
-        form label {
-            color: #967BB6;
-            font-weight: bold;
-            display: block;
+        /* Drag and drop area styling */
+        .drag-drop-area {
+            border: 2px dashed #4e73df;
+            border-radius: 8px;
+            padding: 30px;
+            color: #666;
+            font-size: 16px;
+            margin-bottom: 20px;
+            transition: background-color 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .drag-drop-area.drag-over {
+            background-color: #f0f8ff;
+            color: #333;
+        }
+
+        /* Upload icon styling */
+        .upload-icon {
+            font-size: 48px;
+            color: #4e73df;
             margin-bottom: 10px;
         }
 
-        input[type="file"] {
+        /* Label and input styling */
+        form label {
+            color: #555555;
+            font-size: 16px;
+            font-weight: 500;
+            margin-bottom: 10px;
             display: block;
-            margin: 0 auto 20px auto;
-            color: #4B3069;
-            background-color: #E9E0EC;
-            padding: 10px;
-            border-radius: 5px;
+        }
+
+        input[type="file"] {
+            display: none; /* Hide default file input */
         }
 
         /* Button styling */
         button {
-            background-color: #7C5DA5;
+            background-color: #4e73df;
             color: white;
-            padding: 10px 20px;
+            padding: 12px 25px;
             border: none;
-            border-radius: 5px;
-            font-weight: bold;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 16px;
             cursor: pointer;
-            transition: background-color 0.3s;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
         }
-
         button:hover {
-            background-color: #4B3069;
+            background-color: #3b5bbf;
         }
 
         /* Link styling */
         a {
             display: inline-block;
             margin-top: 20px;
-            color: #4B3069;
+            color: #4e73df;
             text-decoration: none;
-            font-weight: bold;
-            transition: color 0.3s;
+            font-weight: 500;
+            transition: color 0.2s;
         }
 
         a:hover {
-            color: #7C5DA5;
+            color: #3b5bbf;
         }
     </style>
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const dropArea = document.getElementById("drag-drop-area");
+            const fileInput = document.getElementById("video_file");
+
+            // Highlight the drag area when dragging files
+            dropArea.addEventListener("dragover", (event) => {
+                event.preventDefault();
+                dropArea.classList.add("drag-over");
+            });
+
+            dropArea.addEventListener("dragleave", () => {
+                dropArea.classList.remove("drag-over");
+            });
+
+            // Handle file drop
+            dropArea.addEventListener("drop", (event) => {
+                event.preventDefault();
+                dropArea.classList.remove("drag-over");
+                fileInput.files = event.dataTransfer.files;
+                document.getElementById("file-chosen").textContent = event.dataTransfer.files[0].name;
+            });
+
+            // Update label with chosen file name when selecting through file input
+            fileInput.addEventListener("change", (event) => {
+                document.getElementById("file-chosen").textContent = event.target.files[0].name;
+            });
+        });
+    </script>
 </head>
 <body>
     <div class="upload-container">
-        <h2>Upload a Video</h2>
+        <h2>Upload Your Video</h2>
+        <div id="drag-drop-area" class="drag-drop-area">
+            <div class="upload-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="#4e73df">
+                    <path d="M14 10v6h-4v-6h-5l7-7 7 7h-5zm2 9h-8v-2h8v2zm-2 3h-4v-2h4v2z"/>
+                </svg>
+            </div>
+            <p>Drag & Drop your video here, or <label for="video_file" style="color: #4e73df; cursor: pointer;">browse</label></p>
+        </div>
+        <p id="file-chosen" style="color: #555; font-size: 14px;">No file chosen</p>
         <form method="post" enctype="multipart/form-data">
             {% csrf_token %}
-            <label>Choose Video:</label>
-            <input type="file" name="video_file" required>
+            <input type="file" name="video_file" id="video_file" required>
             <button type="submit">Upload</button>
         </form>
-        <p><a href="{% url 'progress' %}">View Progress</a></p>
+        <p><a href="{% url 'progress' %}">View Upload Progress</a></p>
     </div>
 </body>
 </html>

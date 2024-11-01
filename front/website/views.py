@@ -3,9 +3,15 @@ from django.shortcuts import render, redirect
 from django.contrib.auth import authenticate, login, logout
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from .models import Video
+from .models import *
 from .forms import SignUpForm
 from django.utils import timezone
+import time
+
+from core.process_video import analyse_video
+from core.save_result import save_results
+from .apps import WebsiteConfig
+
 
 def home(request):
     if request.method == 'POST':
@@ -21,13 +27,23 @@ def home(request):
             return redirect('home')
     return render(request, 'home.html')
 
+
 @login_required
 def upload_video(request):
     if request.method == 'POST' and request.FILES['video_file']:
         video_file = request.FILES['video_file']
-        Video.objects.create(user=request.user, video_file=video_file, uploaded_at=timezone.now())
+        video = Video.objects.create(user=request.user, video_file=video_file, uploaded_at=timezone.now())
+        
+        start = time.time()
+        consolidated_result = analyse_video(video_file.name, WebsiteConfig.analysis_models)
+        end = time.time()
+        
+        print("Total time taken: ", end - start)
+        save_results(consolidated_result, video)
+
         messages.success(request, "Video uploaded successfully!")
         return redirect('progress')
+    
     return render(request, 'upload_video.html')
 
 @login_required
