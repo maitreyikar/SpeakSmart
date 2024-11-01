@@ -2,3 +2,6 @@ analysis_models/
 videos/
 audios/
 **/__pycache__/
+*.json
+view_pickle_file.py
+*.pkl
