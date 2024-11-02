@@ -7,11 +7,11 @@ from .models import *
 from .forms import SignUpForm
 from django.utils import timezone
 import time
-from django.db.models import Avg, Sum
 from core.process_video import analyse_video
 from core.save_result import save_results
 from .apps import WebsiteConfig
 import pickle
+import json
 
 
 def home(request):
@@ -81,34 +81,48 @@ def register_user(request):
         form = SignUpForm()
     return render(request, 'register.html', {'form': form})
 
+
 @login_required
-def user_progress(request):
-    videos = Video.objects.filter(user=request.user).order_by('-uploaded_at')
-    disfluency_data = DisfluencySummary.objects.filter(video_file__user=request.user).aggregate(
-        avg_score=Avg('score'),
-        total_interjection=Sum('num_interjection'),
-        total_block=Sum('num_block'),
-        total_prolongation=Sum('num_prolongation'),
-        total_word_repetition=Sum('num_word_repetition'),
-        total_sound_repetition=Sum('num_sound_repetition')
-    )
-    
-    facial_emotion_data = FacialEmotionSummary.objects.filter(video_file__user=request.user).aggregate(
-        anger=Sum('num_anger'),
-        neutral=Sum('num_neutral'),
-        surprise=Sum('num_surprise'),
-        fear=Sum('num_fear'),
-        happy=Sum('num_happy'),
-        sad=Sum('num_sad'),
-        contempt=Sum('num_contempt'),
-        disgust=Sum('num_disgust')
-    )
-    
-    
-    context = {
-        'videos': videos,
-        'disfluency_data': disfluency_data,
-        'facial_emotion_data': facial_emotion_data,
+def plot_progress(request):
+    user = request.user
+
+    # Original code for progress charts
+    models_with_scores = {
+        'Video': list(Video.objects.filter(user=user).values('final_score', 'uploaded_at')),
+        'DisfluencySummary': list(DisfluencySummary.objects.filter(video_file__user=user).values('score', 'video_file__uploaded_at')),
+        'GrammarSummary': list(GrammarSummary.objects.filter(video_file__user=user).values('score', 'video_file__uploaded_at')),
+        'HandGestureSummary': list(HandGestureSummary.objects.filter(video_file__user=user).values('score', 'video_file__uploaded_at')),
+        'PostureSummary': list(PostureSummary.objects.filter(video_file__user=user).values('score', 'video_file__uploaded_at')),
+        'SpeechEmotionSummary': list(SpeechEmotionSummary.objects.filter(video_file__user=user).values('nervousness_score', 'video_file__uploaded_at')),
     }
-    
-    return render(request, 'progress.html', context)
+
+    data_json = json.dumps(models_with_scores, default=str) 
+
+    facial_emotions = FacialEmotionSummary.objects.filter(video_file__user=user)
+    facial_emotion_totals = {
+        'Anger': sum(fe.num_anger for fe in facial_emotions),
+        'Neutral': sum(fe.num_neutral for fe in facial_emotions),
+        'Surprise': sum(fe.num_surprise for fe in facial_emotions),
+        'Fear': sum(fe.num_fear for fe in facial_emotions),
+        'Happy': sum(fe.num_happy for fe in facial_emotions),
+        'Sad': sum(fe.num_sad for fe in facial_emotions),
+        'Contempt': sum(fe.num_contempt for fe in facial_emotions),
+        'Disgust': sum(fe.num_disgust for fe in facial_emotions),
+    }
+
+    speech_emotions = SpeechEmotionSummary.objects.filter(video_file__user=user)
+    speech_emotion_totals = {
+        'Anger': sum(se.num_anger for se in speech_emotions),
+        'Calm': sum(se.num_calm for se in speech_emotions),
+        'Excited': sum(se.num_excited for se in speech_emotions),
+        'Fear': sum(se.num_fear for se in speech_emotions),
+        'Happy': sum(se.num_happy for se in speech_emotions),
+        'Sad': sum(se.num_sad for se in speech_emotions),
+    }
+
+    emotion_data_json = json.dumps({
+        'FacialEmotionSummary': facial_emotion_totals,
+        'SpeechEmotionSummary': speech_emotion_totals,
+    }, default=str)
+
+    return render(request, 'history_graphs.html', {'data_json': data_json, 'emotion_data_json': emotion_data_json})
