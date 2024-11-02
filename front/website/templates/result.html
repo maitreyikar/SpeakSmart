@@ -121,8 +121,6 @@
     <!-- Section 5: Text, Speech and Facial Emotion -->
     <div class="section">
         <div class="heading">Emotion Report</div>
-        <div class="score">Speech-Based Nervousness Score: <span id="section3-score">7.75</span></div>
-        <div class="score">Speech-Based Stress Level: <span id="section3-score"> Low </span></div>
 
         <div class = "my-flex" style = "margin-bottom: 30px; margin-top: 30px;">
             <div>
@@ -207,7 +205,7 @@
             const myChart = new Chart(ctx, {
                 type: 'bar',
                 data: {
-                    labels: data.map(clip => `${clip[0]*3} - ${(clip[0]+1)*3} sec`), // Labels for the x-axis
+                    labels: data.map(clip => `Clip ${clip[0]}`), // Labels for the x-axis
                     datasets: datasets,
                 },
                 options: {
@@ -215,10 +213,6 @@
                     scales: {
                         x: {
                             stacked: true, // Enable stacking for x-axis
-                            title: {
-                                display: true,
-                                text: 'Audio Segment',
-                            }
                         },
                         y: {
                             stacked: true, // Enable stacking for y-axis
