@@ -43,19 +43,20 @@ def upload_video(request):
     if request.method == 'POST' and request.FILES['video_file']:
         video_file = request.FILES['video_file']
         video = Video.objects.create(user=request.user, video_file=video_file, uploaded_at=timezone.now())
-        
+
         start = time.time()
         consolidated_result = analyse_video(video_file.name, WebsiteConfig.analysis_models)
         end = time.time()
 
-        if len(consolidated_result) == 0:
-            messages.error(request, "Something went wrong.")
-            return redirect('home')
+        if 'error' in consolidated_result:
+            messages.error(request, "Error: " + consolidated_result['error'])
+            return render(request, 'upload_video.html')
         
         print("Total time taken: ", end - start)
         print()
+
         save_results(consolidated_result, video)
-        messages.success(request, "Video uploaded successfully!")
+        messages.success(request, "Results generated successfully!")
         return render(request, "result.html", {'result': consolidated_result})
     
     return render(request, 'upload_video.html')

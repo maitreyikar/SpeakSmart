@@ -2,7 +2,16 @@ import nltk
 import subprocess
 import concurrent.futures
 import pickle
+from moviepy.editor import VideoFileClip
+from django.core.exceptions import ValidationError
 
+
+def validate_video_duration(video_file):
+    with VideoFileClip(video_file) as video:
+        duration = video.duration 
+        if duration > 60:
+            raise ValidationError("Video length should not exceed 60 seconds.")
+    
 
 def get_audio(src_video, dest_audio):
     subprocess.run(
@@ -13,9 +22,7 @@ def get_audio(src_video, dest_audio):
 
 def get_transcript(audio_file_path, whisper_model):
     result = whisper_model.transcribe(audio_file_path, fp16=False)
-    print(result['text'])
     sent_text = nltk.sent_tokenize(result['text'])
-    print(sent_text)
     return sent_text
 
 def compute_final_score(consolidated_result):
@@ -28,12 +35,12 @@ def compute_final_score(consolidated_result):
     , 2)
     
 
-
 def analyse_video(video_file_name, analysis_models):
     video_path = "media/videos/" + video_file_name
     audio_path = "media/audios/" + video_file_name[:-4] + ".mp3"
 
     try:
+        validate_video_duration(video_path)
         get_audio(video_path, audio_path)
         user_transcript = get_transcript(audio_path, analysis_models['Whisper'])
         consolidated_result = {}
@@ -60,18 +67,17 @@ def analyse_video(video_file_name, analysis_models):
         consolidated_result['FinalScore'] = final_score
         print("FINAL SCORE: ", final_score)
 
-        try:
-            with open('consolidated_result.pkl', 'wb') as file:
-                pickle.dump(consolidated_result, file)
-        except Exception as e:
-            print(e)
-
+        with open('consolidated_result.pkl', 'wb') as file:
+            pickle.dump(consolidated_result, file)
+        
         return consolidated_result
     
-
+    except ValidationError:
+        print("Generated an exception while analysing video:", exc)
+        return {'error': str(exc)[2:-2]}
     except Exception as exc:
         print("Generated an exception while analysing video:", exc)
-        return {}
+        return {'error': str(exc)}
 
 
 
