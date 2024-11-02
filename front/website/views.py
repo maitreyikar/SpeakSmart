@@ -7,7 +7,7 @@ from .models import *
 from .forms import SignUpForm
 from django.utils import timezone
 import time
-from django.db.models import Avg, Sum
+
 from core.process_video import analyse_video
 from core.save_result import save_results
 from .apps import WebsiteConfig
@@ -47,29 +47,28 @@ def upload_video(request):
         end = time.time()
 
         if len(consolidated_result) == 0:
-            messages.success(request, "Something went wrong.")
+            messages.error(request, "Something went wrong.")
             return redirect('home')
         
         print("Total time taken: ", end - start)
+        print()
         save_results(consolidated_result, video)
-
 
         messages.success(request, "Video uploaded successfully!")
         return render(request, "result.html", {'result': consolidated_result})
     
     return render(request, 'upload_video.html')
 
+@login_required
+def progress(request):
+    videos = Video.objects.filter(user=request.user).order_by('-uploaded_at')
+    return render(request, 'progress.html', {'videos': videos})
 
 def logout_user(request):
     logout(request)
     messages.success(request, "You have been logged out!")
     return redirect('home')
 
-
-@login_required
-def progress(request):
-    videos = Video.objects.filter(user=request.user).order_by('-uploaded_at')
-    return render(request, 'progress.html', {'videos': videos})
 def register_user(request):
     if request.method == 'POST':
         form = SignUpForm(request.POST)
@@ -84,35 +83,3 @@ def register_user(request):
     else:
         form = SignUpForm()
     return render(request, 'register.html', {'form': form})
-
-@login_required
-def user_progress(request):
-    videos = Video.objects.filter(user=request.user).order_by('-uploaded_at')
-    disfluency_data = DisfluencySummary.objects.filter(video_file__user=request.user).aggregate(
-        avg_score=Avg('score'),
-        total_interjection=Sum('num_interjection'),
-        total_block=Sum('num_block'),
-        total_prolongation=Sum('num_prolongation'),
-        total_word_repetition=Sum('num_word_repetition'),
-        total_sound_repetition=Sum('num_sound_repetition')
-    )
-    
-    facial_emotion_data = FacialEmotionSummary.objects.filter(video_file__user=request.user).aggregate(
-        anger=Sum('num_anger'),
-        neutral=Sum('num_neutral'),
-        surprise=Sum('num_surprise'),
-        fear=Sum('num_fear'),
-        happy=Sum('num_happy'),
-        sad=Sum('num_sad'),
-        contempt=Sum('num_contempt'),
-        disgust=Sum('num_disgust')
-    )
-    
-    
-    context = {
-        'videos': videos,
-        'disfluency_data': disfluency_data,
-        'facial_emotion_data': facial_emotion_data,
-    }
-    
-    return render(request, 'progress.html', context)
