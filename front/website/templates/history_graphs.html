@@ -51,8 +51,8 @@
                     canvas.classList.add('chart-container');
                     chartContainer.appendChild(canvas);
 
-                    const labels = entries.map(entry => new Date(entry.video_file__uploaded_at).toLocaleDateString());
-                    const scores = entries.map(entry => entry.score || entry.nervousness_score);
+                    const labels = entries.map(entry => new Date(entry.uploaded_at).toLocaleDateString());
+                    const scores = entries.map(entry => entry.score);
 
                     new Chart(canvas, {
                         type: 'line',
@@ -88,6 +88,7 @@
                     });
                 }
             }
+
 
             // New code for emotion charts
             for (const [summaryName, emotionTotals] of Object.entries(emotionData)) {
