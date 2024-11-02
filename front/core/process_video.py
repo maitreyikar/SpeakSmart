@@ -3,7 +3,7 @@ import subprocess
 import concurrent.futures
 import pickle
 
-
+# nltk.download('punkt_tab')
 def get_audio(src_video, dest_audio):
     subprocess.run(
         ["ffmpeg", '-y', "-i", src_video, "-q:a", "0", "-map", "a", dest_audio],
