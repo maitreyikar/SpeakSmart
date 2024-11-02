@@ -9,10 +9,12 @@ urlpatterns = [
     path('', views.home, name='home'),
     # path('login/', views.login_user, name='login'),  # Uncomment if a separate login page is added
     path('upload_video/', views.upload_video, name='upload_video'),
-    path('progress/', views.progress, name='progress'),
     path('logout/', views.logout_user, name='logout'),
     path('register/', views.register_user, name='register'),
-    path('result/', views.view_result, name = "view_result")
+    path('history/', views.user_progress, name='history'),
+    path('result/', views.view_result, name = "view_result"),
+    path('progress/', views.progress, name='progress'),
+
 ]
 
 # Add media URL patterns for serving media files in development

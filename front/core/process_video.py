@@ -13,7 +13,9 @@ def get_audio(src_video, dest_audio):
 
 def get_transcript(audio_file_path, whisper_model):
     result = whisper_model.transcribe(audio_file_path, fp16=False)
+    print(result['text'])
     sent_text = nltk.sent_tokenize(result['text'])
+    print(sent_text)
     return sent_text
 
 def compute_final_score(consolidated_result):
