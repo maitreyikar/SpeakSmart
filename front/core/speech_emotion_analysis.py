@@ -32,7 +32,7 @@ class SpeechEmotionReport:
         self.stress_levels.append(stress_level)
 
     def get_average_nervousness(self):
-        return np.mean(self.nervousness_scores)
+        return round(np.mean(self.nervousness_scores), 2)
 
     def get_statistics(self):
         return self.emotion_counts
