@@ -22,6 +22,7 @@ class GrammarReport():
         self.corrected_transcript[i] = correct_sentence
         
         for annot in annotations:
+            print(annot.__dict__)
             occ, err = annot.type.split(":", 1)
             try:
                 self.error_frequency[GrammarReport.error_names[err]] += 1
@@ -81,13 +82,16 @@ class GrammarAnalyser():
         report = GrammarReport(user_transcript)
         
         for i in range(len(user_transcript)):
+            user_transcript[i] = user_transcript[i].strip()
             report.num_total_words += len(user_transcript[i].split(" "))
+
             is_correct = self.classify_sentence(user_transcript[i], device)
             if not is_correct:
-                corrected = self.generate_correct_sentence([user_transcript[i]])[0]
-                res = self.annotate_pair([user_transcript[i], corrected[0]])
-                if res:
-                    report.update_metrics(i, corrected, res)
-        
+                corrected = self.generate_correct_sentence([user_transcript[i]])[0].strip()
+                if corrected != user_transcript[i]:
+                    res = self.annotate_pair([user_transcript[i].strip(), corrected])
+                    if res:
+                        report.update_metrics(i, corrected, res)
+            
         report.calculate_score()
         return report

@@ -11,7 +11,7 @@ urlpatterns = [
     path('upload_video/', views.upload_video, name='upload_video'),
     path('logout/', views.logout_user, name='logout'),
     path('register/', views.register_user, name='register'),
-    #path('history/', views.user_progress, name='history'),
+    #path('history/', views.user_progress, name='history'), # Uncomment when views.user_progress() method is added
     path('result/', views.view_result, name = "view_result"),
     path('progress/', views.progress, name='progress'),
 
