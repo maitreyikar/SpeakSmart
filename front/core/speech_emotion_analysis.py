@@ -32,7 +32,7 @@ class SpeechEmotionReport:
         self.stress_levels.append(stress_level)
 
     def get_average_nervousness(self):
-        return np.mean(self.nervousness_scores)
+        return round(np.mean(self.nervousness_scores), 2)
 
     def get_statistics(self):
         return self.emotion_counts
@@ -105,7 +105,7 @@ class SpeechEmotionAnalyser:
         predicted_emotion = emotions[predicted.item()]
         return predicted_emotion, nervousness_score, stress_level
 
-    def get_speech_emotion_report(self, audio_path, segment_duration=5):
+    def get_speech_emotion_report(self, audio_path, segment_duration=1):
         # Load the audio file
         y, sr = librosa.load(audio_path, sr=22050)
         
