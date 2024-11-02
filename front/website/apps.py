@@ -9,7 +9,7 @@ from core.speech_emotion_analysis import SpeechEmotionAnalyser
 from concurrent.futures import ThreadPoolExecutor
 
 import os
-
+import time
 
 class WebsiteConfig(AppConfig):
     default_auto_field = 'django.db.models.BigAutoField'
@@ -20,6 +20,7 @@ class WebsiteConfig(AppConfig):
 
     model_classes = [DisfluencyAnalyser, FacialEmotionAnalyser, GrammarAnalyser, PoseAndHandProcessor, SpeechEmotionAnalyser]
 
+    start = time.time()
     with ThreadPoolExecutor() as executor:
         models = list(executor.map(load_model, model_classes))
 
@@ -30,3 +31,7 @@ class WebsiteConfig(AppConfig):
         os.makedirs("media/audios") 
     if not os.path.exists("media/videos"): 
         os.makedirs("media/videos") 
+    
+    end = time.time()
+    print("Time taken for initial set up:", end - start)
+    print()

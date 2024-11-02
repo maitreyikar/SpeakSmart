@@ -22,7 +22,7 @@ def home(request):
         if user is not None:
             login(request, user)
             messages.success(request, "You have been logged in!")
-            return redirect('upload_video')
+            return redirect('home')
         else:
             messages.error(request, "Login failed. Please try again.")
             return redirect('home')
@@ -45,27 +45,30 @@ def upload_video(request):
         start = time.time()
         consolidated_result = analyse_video(video_file.name, WebsiteConfig.analysis_models)
         end = time.time()
+
+        if len(consolidated_result) == 0:
+            messages.error(request, "Something went wrong.")
+            return redirect('home')
         
         print("Total time taken: ", end - start)
+        print()
         save_results(consolidated_result, video)
-
 
         messages.success(request, "Video uploaded successfully!")
         return render(request, "result.html", {'result': consolidated_result})
     
     return render(request, 'upload_video.html')
 
+@login_required
+def progress(request):
+    videos = Video.objects.filter(user=request.user).order_by('-uploaded_at')
+    return render(request, 'progress.html', {'videos': videos})
 
 def logout_user(request):
     logout(request)
     messages.success(request, "You have been logged out!")
     return redirect('home')
 
-
-@login_required
-def progress(request):
-    videos = Video.objects.filter(user=request.user).order_by('-uploaded_at')
-    return render(request, 'progress.html', {'videos': videos})
 def register_user(request):
     if request.method == 'POST':
         form = SignUpForm(request.POST)
@@ -76,7 +79,7 @@ def register_user(request):
             user = authenticate(username=username, password=password)
             login(request, user)
             messages.success(request, "Successfully registered!")
-            return redirect('upload_video')
+            return redirect('home')
     else:
         form = SignUpForm()
     return render(request, 'register.html', {'form': form})
@@ -86,7 +89,6 @@ def register_user(request):
 def plot_progress(request):
     user = request.user
 
-    # Original code for progress charts
     models_with_scores = {
         'Video': list(Video.objects.filter(user=user).values('final_score', 'uploaded_at')),
         'DisfluencySummary': list(DisfluencySummary.objects.filter(video_file__user=user).values('score', 'video_file__uploaded_at')),

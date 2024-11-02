@@ -33,7 +33,7 @@ class GrammarReport():
 
     def calculate_score(self):
         try:
-            self.score = round(1 - self.num_incorrect_words/self.num_total_words, 3) * 10
+            self.score = round((1 - self.num_incorrect_words/self.num_total_words) * 10, 2)
         except ZeroDivisionError:
             print("Invalid transcript: does not have sufficient words.")
 
