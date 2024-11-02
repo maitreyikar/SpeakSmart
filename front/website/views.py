@@ -22,7 +22,7 @@ def home(request):
         if user is not None:
             login(request, user)
             messages.success(request, "You have been logged in!")
-            return redirect('upload_video')
+            return redirect('home')
         else:
             messages.error(request, "Login failed. Please try again.")
             return redirect('home')
@@ -45,6 +45,10 @@ def upload_video(request):
         start = time.time()
         consolidated_result = analyse_video(video_file.name, WebsiteConfig.analysis_models)
         end = time.time()
+
+        if len(consolidated_result) == 0:
+            messages.success(request, "Something went wrong.")
+            return redirect('home')
         
         print("Total time taken: ", end - start)
         save_results(consolidated_result, video)
@@ -74,7 +78,7 @@ def register_user(request):
             user = authenticate(username=username, password=password)
             login(request, user)
             messages.success(request, "Successfully registered!")
-            return redirect('upload_video')
+            return redirect('home')
     else:
         form = SignUpForm()
     return render(request, 'register.html', {'form': form})

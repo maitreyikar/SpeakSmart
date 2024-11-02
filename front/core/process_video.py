@@ -31,40 +31,45 @@ def analyse_video(video_file_name, analysis_models):
     video_path = "media/videos/" + video_file_name
     audio_path = "media/audios/" + video_file_name[:-4] + ".mp3"
 
-    get_audio(video_path, audio_path)
-    user_transcript = get_transcript(audio_path, analysis_models['Whisper'])
-    consolidated_result = {}
-
-    with concurrent.futures.ThreadPoolExecutor() as executor:
-        futures = [
-            executor.submit(analysis_models['DisfluencyAnalyser'].get_disfluency_report, audio_path),
-            executor.submit(analysis_models['FacialEmotionAnalyser'].get_facial_emotion_report, video_path),
-            executor.submit(analysis_models['GrammarAnalyser'].get_grammar_report, user_transcript),
-            executor.submit(analysis_models['PoseAndHandProcessor'].get_posture_hand_report, video_path),
-            executor.submit(analysis_models['SpeechEmotionAnalyser'].get_speech_emotion_report, audio_path),
-        ]
-
-        for future in concurrent.futures.as_completed(futures):
-            try:
-                result = future.result()  
-                report_type = type(result).__name__
-                print("Generated", report_type)
-                consolidated_result[report_type] = result
-            except Exception as exc:
-                print("Generated an exception:", exc)
-
-    final_score = compute_final_score(consolidated_result)
-    consolidated_result['FinalScore'] = final_score
-    print("FINAL SCORE: ", final_score)
-
     try:
-        with open('consolidated_result.pkl', 'wb') as file:
-            pickle.dump(consolidated_result, file)
-    except Exception as e:
-        print(e)
+        get_audio(video_path, audio_path)
+        user_transcript = get_transcript(audio_path, analysis_models['Whisper'])
+        consolidated_result = {}
 
+        with concurrent.futures.ThreadPoolExecutor() as executor:
+            futures = [
+                executor.submit(analysis_models['DisfluencyAnalyser'].get_disfluency_report, audio_path),
+                executor.submit(analysis_models['FacialEmotionAnalyser'].get_facial_emotion_report, video_path),
+                executor.submit(analysis_models['GrammarAnalyser'].get_grammar_report, user_transcript),
+                executor.submit(analysis_models['PoseAndHandProcessor'].get_posture_hand_report, video_path),
+                executor.submit(analysis_models['SpeechEmotionAnalyser'].get_speech_emotion_report, audio_path),
+            ]
 
-    return consolidated_result
+            for future in concurrent.futures.as_completed(futures):
+                try:
+                    result = future.result()  
+                    report_type = type(result).__name__
+                    print("Generated", report_type)
+                    consolidated_result[report_type] = result
+                except Exception as exc:
+                    print("Generated an exception while computing report:", exc)
+
+        final_score = compute_final_score(consolidated_result)
+        consolidated_result['FinalScore'] = final_score
+        print("FINAL SCORE: ", final_score)
+
+        try:
+            with open('consolidated_result.pkl', 'wb') as file:
+                pickle.dump(consolidated_result, file)
+        except Exception as e:
+            print(e)
+
+        return consolidated_result
+    
+
+    except Exception as exc:
+        print("Generated an exception while analysing video:", exc)
+        return {}
 
 
 
