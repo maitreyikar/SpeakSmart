@@ -65,9 +65,9 @@ WSGI_APPLICATION = 'front.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.mysql',
-        'NAME':'capstone',
+        'NAME':'caps',
         'USER':'root',
-        'PASSWORD':'maitreyi@1304',
+        'PASSWORD':'MacbookAirm1',
         'HOST':'localhost',
         'PORT':'3306',
     }

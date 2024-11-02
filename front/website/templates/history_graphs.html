@@ -23,6 +23,15 @@
                 max-width: 100%; /* Ensure canvas scales with container */
                 height: 300px; /* Set a fixed height */
             }
+            .custom-video-btn {
+                background-color: #B399C8; /* Custom background color */
+                color: #fff;
+                border: none;
+            }
+            .custom-video-btn:hover {
+                background-color: #9A77B2; /* Darken on hover */
+                color: #fff;
+            }
         </style>
 
         <script>
@@ -143,9 +152,11 @@
         <!-- Buttons for video details -->
         <h3>View Video Details</h3>
         {% for video in videos %}
-            <form method="POST" action="details/">
+            <form method="POST" action="details/" class="mb-2">
                 {% csrf_token %}
-                <button type="submit">View Details for Video ID {{ video.id }}</button>
+                <button type="submit" class="btn custom-video-btn btn-sm d-block mt-2">
+                    <i class="bi bi-file-earmark-play"></i> View Details
+                </button>
                 <input type="hidden" name="video_id" value="{{ video.id }}"/>
             </form>
         {% endfor %}
