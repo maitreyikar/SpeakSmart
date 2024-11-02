@@ -139,6 +139,17 @@
                 }
             }
         </script>
+
+        <!-- Buttons for video details -->
+        <h3>View Video Details</h3>
+        {% for video in videos %}
+            <form method="POST" action="details/">
+                {% csrf_token %}
+                <button type="submit">View Details for Video ID {{ video.id }}</button>
+                <input type="hidden" name="video_id" value="{{ video.id }}"/>
+            </form>
+        {% endfor %}
+
     {% else %}
         <p>Please log in to view your progress and emotion distribution charts.</p>
     {% endif %}
