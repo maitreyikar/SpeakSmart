@@ -13,7 +13,8 @@ urlpatterns = [
     path('register/', views.register_user, name='register'),
     path('result/', views.view_result, name = "view_result"),
     path('progress/', views.progress, name='progress'),
-    path('history/', views.plot_progress, name='history_graphs')
+    path('history/', views.plot_progress, name='history_graphs'),
+    path('history/details/', views.video_details, name='video_details')
 
 
 ]

@@ -1,0 +1,272 @@
+{% extends 'base.html' %}
+
+{% block extra_styles %}
+    <style>
+        .section {
+            border-radius: 8px;
+            background-color: #fff;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        .score {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #000000;
+            margin-bottom: 15px;
+        }
+        .heading{
+            font-size: 1.9em;
+            font-weight: bold;
+            color: #000000;
+            margin-bottom: 30px;
+        }
+        .adjacent-elements {
+            display: flex;
+            gap: 20px;
+            justify-content: flex-start; /* Left-aligns texts */
+        }
+        .my-flex {
+            display: flex;
+        }
+        .my-flex div{
+            flex-grow: 1;
+        }
+        .pie-chart{
+            height: 400px;
+            width: 400px;
+        }
+        
+    </style>
+{% endblock %}
+
+
+
+{% block content %}
+    <!-- Section 1: Overall Score -->
+    <div class="section">
+        <div class="heading">Overall Score: {{ result.FinalScore }}<span id="overall-score">85</span></div>
+    </div>
+
+    <!-- Section 2: Grammar -->
+    {% if result.GrammarReport.score < 10 %}
+        <div class="section">
+            <div class="heading">Grammar Report</div>
+            <div class="score">Score: <span id="section4-score">{{ result.GrammarReport.score }}</span></div>
+            <div class="adjacent-elements">
+                <div> <b>Speech Transcript</b><br> <span id="text1">{{ result.GrammarReport.user_transcript|join:" " }}</span></div>
+                <div> <b>Corrected Transcript</b><br> <span id="text2">{{ result.GrammarReport.corrected_transcript|join:" " }}</span></div>
+            </div>
+            <div class="my-flex" style = "margin-bottom: 30px; margin-top: 30px;">
+                <div class = "chart-container">
+                    <h4>Error Frequency</h4>
+                    <div><canvas id="Error Frequency_piechart" class="pie-chart"></canvas></div>
+                </div>
+                <div class = "chart-container">
+                    <h4>Occurence Frequency</h4>
+                    <div><canvas id="Occurence Frequency_piechart" class="pie-chart"></canvas></div>
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <div class="section">
+            <div class="heading">Grammar Report</div>
+            <div class="score">Score: <span id="section4-score">{{ result.GrammarReport.score }}</span></div>
+            <div style = "margin-top: 30px; margin-bottom: 30px;"> <b>Speech Transcript</b><br> <span id="text1">{{ result.GrammarReport.user_transcript|join:" " }}</span></div>
+            <h5  style = "margin-bottom: 30px; margin-top: 30px;"> No grammatical errors found, well done! </h5>
+        </div>
+    {% endif %}
+
+
+    <!-- Section 3: Disfluency -->
+    {% if result.DisfluencyReport.score < 10 %}
+        <div class="section">
+            <div class="heading">Speech Disfluency Report</div>
+
+            <div class="score">Score: <span id="section2-score">{{ result.DisfluencyReport.score }}</span></div>
+            
+            <div class = "chart-container" style = "margin-bottom: 30px; margin-top: 30px;">
+                <h4>Disfluency Frequencies</h4>
+                <div  style = "margin-bottom: 60px;"><canvas id="Disfluency Frequency_piechart" class = "pie-chart"></canvas></div>
+                <h4>Clip Wise Distribution of Disfluencies</h4>
+                <div><canvas id = "Clipwise Distribution_piechart"></canvas></div>
+            </div>
+        </div>
+    {% else %}
+        <div class="section">
+            <div class="heading">Speech Disfluency Report</div>
+            <div class="score">Score: <span id="section2-score">{{ result.DisfluencyReport.score }}</span></div>
+            <h5  style = "margin-bottom: 30px; margin-top: 30px;"> No disfluencies found, well done! </h5>
+        </div>
+    {% endif %}
+
+    <!-- Section 4: Posture and Hand Gesture -->
+    <div class="section">
+        <div class="heading">Posture and Hand Gesture Report</div>
+
+        <div class = "my-flex" style = "margin-bottom: 30px; margin-top: 30px;">
+            <div>
+                <div class="score">Posture Score: <span id="section3-score">{{ result.PostureandHandReport.final_posture_score }}</span></div>
+                <h4>Posture Frequencies</h4>
+                <div><canvas id="Posture_piechart" class = "pie-chart"></canvas></div>
+            </div>
+            <div>
+                <div class="score">Hand Gesture Score: <span id="section3-score">{{ result.PostureandHandReport.final_hand_score }}</span></div>
+                <h4>Hand Gesture Frequencies</h4>
+                <div><canvas id="Hand Gestures_piechart" class = "pie-chart"></canvas></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Section 5: Text, Speech and Facial Emotion -->
+    <div class="section">
+        <div class="heading">Emotion Report</div>
+        <div class="score">Speech-Based Nervousness Score: <span id="section3-score">{{ result.SpeechEmotionReport.NervousnessScore }}</span></div>
+        <div class="score">Speech-Based Stress Level: <span id="section3-score">{{ result.SpeechEmotionReport.StressLevel}}</span></div>
+        <div class = "my-flex" style = "margin-bottom: 30px; margin-top: 30px;">
+            <div>
+                <h4>Speech Emotion Frequencies</h4>
+                <div><canvas id="Speech Emotion_piechart" class = "pie-chart"></canvas></div>
+            </div>
+            <div>
+                <h4>Text Emotion Frequencies</h4>
+                <div><canvas id="Text Emotion_piechart" class = "pie-chart"></canvas></div>
+            </div>
+            <div>
+                <h4>Facial Emotion Frequencies</h4>
+                <div><canvas id="Facial Emotion_piechart" class = "pie-chart"></canvas></div>
+            </div>
+        </div>
+    </div>
+    
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+
+        function getObject(str){
+            str = str.replace(/&#x27;/g, '"')
+            str = str.replace(/\(/g, '[')
+            str = str.replace(/\)/g, ']')
+            return JSON.parse(str)
+        }
+
+        function renderPieChart(datasetLabel, dataDict) {
+            const canvasId = `${datasetLabel}_piechart`;
+            const ctx = document.getElementById(canvasId).getContext('2d');
+
+            const labels = Object.keys(dataDict)
+            const dataValues = Object.values(dataDict);
+
+            new Chart(ctx, {
+            type: 'pie',
+            data: {
+                labels: labels,
+                datasets: [{
+                label: datasetLabel,
+                data: dataValues
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                    },
+                    tooltip: {
+                        enabled: true
+                    }
+                }
+            }
+            });
+        }
+
+        function renderStackedBarChart(data) {
+            const labels = ['Interjection', 'Block', 'Prolongation', 'WordRepetition', 'SoundRepetition'];
+            
+            // Create datasets without specifying background colors to use default colors
+            const datasets = labels.map(label => ({
+                label: label,
+                data: Array(data.length).fill(0), // Initialize data for each clip
+            }));
+
+            data.forEach(clip => {
+                const clipIndex = clip[0]; // Get the index from the first element
+                const counts = clip[1]; // Get the object with counts from the second element
+
+                datasets[0].data[clipIndex] = counts.Interjection;    // Interjections
+                datasets[1].data[clipIndex] = counts.Block;           // Blocks
+                datasets[2].data[clipIndex] = counts.Prolongation;    // Prolongations
+                datasets[3].data[clipIndex] = counts.WordRepetition;        // Word Repetitions
+                datasets[4].data[clipIndex] = counts.SoundRepetition;       // Sound Repetitions
+            });
+
+            // Create the stacked bar chart
+            const ctx = document.getElementById('Clipwise Distribution_piechart').getContext('2d');
+            const myChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: data.map(clip => `Clip ${clip[0]}`), // Labels for the x-axis
+                    datasets: datasets,
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        x: {
+                            stacked: true, // Enable stacking for x-axis
+                        },
+                        y: {
+                            stacked: true, // Enable stacking for y-axis
+                            beginAtZero: true, // Start y-axis at zero
+                            title: {
+                                display: true,
+                                text: 'Count of Anomalies',
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        }
+                    }
+                }
+            });
+        }
+        function splitDictionary(inputDict) {
+            const handDict = {};
+            const posDict = {};
+
+            for (const [key, value] of Object.entries(inputDict)) {
+                if (key.indexOf("Hands") != -1) {
+                    handDict[key] = value; // Add to trueDict if condition is met
+                } else {
+                    posDict[key] = value; // Add to falseDict if condition is not met
+                }
+            }
+            
+            return [ handDict, posDict ];
+        }
+
+        
+
+        if( {{result.GrammarReport.score}} < 10 ){
+            renderPieChart('Error Frequency', getObject("{{ result.GrammarReport.error_frequency}} "));
+            renderPieChart('Occurence Frequency', getObject("{{ result.GrammarReport.occurence_frequency}} "));
+        }
+
+        renderPieChart('Disfluency Frequency', getObject("{{ result.DisfluencyReport.frequency}} "));
+        renderStackedBarChart(getObject("{{result.DisfluencyReport.clip_wise_frequency}}"));
+
+        const freq = splitDictionary(getObject("{{ result.PostureandHandReport.action_counts}}"))
+        console.log(freq[0])
+        console.log(freq[1])
+        renderPieChart('Posture', freq[1])
+        renderPieChart('Hand Gestures', freq[0])
+
+        renderPieChart('Facial Emotion', getObject("{{ result.FacialEmotionReport.emotion_counts}} "));
+        renderPieChart('Speech Emotion', getObject("{{ result.SpeechEmotionReport.emotion_counts}} "));
+        renderPieChart('Text Emotion', getObject("{{ result.FacialEmotionReport.emotion_counts}} "));
+
+</script>
+
+{% endblock %}
