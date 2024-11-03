@@ -1,0 +1,145 @@
+{% extends 'base.html' %}
+{% block content %}
+    <h2>User Progress Charts</h2>
+
+    {% if user.is_authenticated %}
+        <div id="charts"></div>
+        <div id="emotion-charts"></div> <!-- Container for emotion charts -->
+
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+        <style>
+            .chart-container {
+                width: 90%;
+                margin: auto;
+                padding: 20px 0;
+            }
+            .emotion-chart-container {
+                width: 45%; /* Reduce size for layout */
+                margin: 10px auto; /* Center the chart */
+                padding: 20px 0;
+                display: block; /* Ensure each chart is visible */
+            }
+            canvas {
+                max-width: 100%; /* Ensure canvas scales with container */
+                height: 300px; /* Set a fixed height */
+            }
+        </style>
+
+        <script>
+            // Parse the data passed from the backend
+            const data = JSON.parse('{{ data_json|safe }}');
+            const emotionData = JSON.parse('{{ emotion_data_json|safe }}'); // Data for emotion charts
+
+            // Container for charts
+            const chartContainer = document.getElementById('charts');
+            const emotionChartContainer = document.getElementById('emotion-charts');
+
+            // Original code for progress charts
+            for (const [modelName, entries] of Object.entries(data)) {
+                if (entries.length > 0) {
+                    const canvas = document.createElement('canvas');
+                    canvas.id = `chart_${modelName}`;
+                    canvas.classList.add('chart-container');
+                    chartContainer.appendChild(canvas);
+
+                    const labels = entries.map(entry => new Date(entry.video_file__uploaded_at).toLocaleDateString());
+                    const scores = entries.map(entry => entry.score || entry.nervousness_score);
+
+                    new Chart(canvas, {
+                        type: 'line',
+                        data: {
+                            labels: labels,
+                            datasets: [{
+                                label: `${modelName} Score Progress`,
+                                data: scores,
+                                borderColor: 'rgba(75, 192, 192, 1)',
+                                backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                                borderWidth: 2,
+                                tension: 0.4,
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            scales: {
+                                x: {
+                                    title: {
+                                        display: true,
+                                        text: 'Date'
+                                    }
+                                },
+                                y: {
+                                    beginAtZero: true,
+                                    title: {
+                                        display: true,
+                                        text: 'Score'
+                                    }
+                                }
+                            }
+                        }
+                    });
+                }
+            }
+
+            // New code for emotion charts
+            for (const [summaryName, emotionTotals] of Object.entries(emotionData)) {
+                const totalEmotions = Object.values(emotionTotals).reduce((a, b) => a + b, 0);
+                if (totalEmotions > 0) {
+                    const canvas = document.createElement('canvas');
+                    canvas.id = `emotion_chart_${summaryName}`;
+                    canvas.classList.add('emotion-chart-container');
+                    emotionChartContainer.appendChild(canvas);
+
+                    const labels = Object.keys(emotionTotals);
+                    const data = Object.values(emotionTotals);
+
+                    new Chart(canvas, {
+                        type: 'pie',
+                        data: {
+                            labels: labels,
+                            datasets: [{
+                                data: data,
+                                backgroundColor: [
+                                    'rgba(255, 99, 132, 0.6)',
+                                    'rgba(54, 162, 235, 0.6)',
+                                    'rgba(255, 206, 86, 0.6)',
+                                    'rgba(75, 192, 192, 0.6)',
+                                    'rgba(153, 102, 255, 0.6)',
+                                    'rgba(255, 159, 64, 0.6)',
+                                    'rgba(201, 203, 207, 0.6)',
+                                    'rgba(100, 100, 100, 0.6)'
+                                ],
+                                borderColor: [
+                                    'rgba(255, 99, 132, 1)',
+                                    'rgba(54, 162, 235, 1)',
+                                    'rgba(255, 206, 86, 1)',
+                                    'rgba(75, 192, 192, 1)',
+                                    'rgba(153, 102, 255, 1)',
+                                    'rgba(255, 159, 64, 1)',
+                                    'rgba(201, 203, 207, 1)',
+                                    'rgba(100, 100, 100, 1)'
+                                ],
+                                borderWidth: 1,
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: true,
+                            plugins: {
+                                legend: {
+                                    display: true,
+                                    position: 'top'
+                                },
+                                title: {
+                                    display: true,
+                                    text: `${summaryName} Emotion Distribution`
+                                }
+                            }
+                        }
+                    });
+                }
+            }
+        </script>
+    {% else %}
+        <p>Please log in to view your progress and emotion distribution charts.</p>
+    {% endif %}
+{% endblock %}
