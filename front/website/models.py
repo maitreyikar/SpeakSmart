@@ -104,5 +104,4 @@ class TextEmotionSummary(models.Model):
     num_neutral = models.IntegerField(default=0)
     most_frequent = models.CharField(max_length=30)
 
-    def __str__(self):
-        return f"Text Emotion Summary for {self.video_file}"
+
