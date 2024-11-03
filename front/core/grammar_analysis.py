@@ -28,8 +28,8 @@ class GrammarReport():
                 self.error_frequency[GrammarReport.error_names[err]] += 1
             except KeyError: # miscellaneous error
                 self.error_frequency['Miscellaneous'] += 1
-                self.occurence_frequency[GrammarReport.occurence_names[occ]] += 1
             finally:
+                self.occurence_frequency[GrammarReport.occurence_names[occ]] += 1
                 self.num_incorrect_words += len(annot.o_str.split(" "))
 
     def calculate_score(self):
