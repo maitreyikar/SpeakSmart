@@ -1,4 +1,4 @@
-import torch 
+import torch
 from transformers import RobertaTokenizer, RobertaForSequenceClassification
 from collections import defaultdict
 
@@ -26,6 +26,19 @@ class TextEmotionAnalyser:
         self.model.eval()
         self.device = torch.device('cpu')  # Change to 'cuda' if using a GPU
 
+    def analyze_transcript(self, sentences):
+        # Create an instance of TextEmotionReport
+        report = TextEmotionReport()
+
+        # Process each sentence and update the report
+        for sentence in sentences:
+            predicted_emotions = self.get_emotion_report(sentence)
+            report.update_counts(predicted_emotions)
+
+        # Calculate emotion percentages once all sentences are processed
+        report.calculate_percentages()
+        return report
+
     def get_emotion_report(self, sentence):
         # Tokenize and prepare inputs
         inputs = self.tokenizer(sentence, return_tensors='pt', truncation=True, padding=True, max_length=128)
@@ -41,3 +54,4 @@ class TextEmotionAnalyser:
             predicted_emotions = {f"Emotion_{i+1}": prob.item() * 100 for i, prob in enumerate(top_probs)}
 
         return predicted_emotions
+
