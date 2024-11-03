@@ -52,6 +52,7 @@ def analyse_video(video_file_name, analysis_models):
                 executor.submit(analysis_models['GrammarAnalyser'].get_grammar_report, user_transcript),
                 executor.submit(analysis_models['PoseAndHandProcessor'].get_posture_hand_report, video_path),
                 executor.submit(analysis_models['SpeechEmotionAnalyser'].get_speech_emotion_report, audio_path),
+                executor.submit(analysis_models['TextEmotionAnalyser'].get_text_emotion_report, user_transcript),
             ]
 
             for future in concurrent.futures.as_completed(futures):

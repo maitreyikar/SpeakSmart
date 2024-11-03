@@ -160,4 +160,17 @@ def get_video_details(video_id):
             }
         }
 
+    text_emotion_summary = TextEmotionSummary.objects.filter(video_file=video).first()
+    if text_emotion_summary:
+        video_data['TextEmotionReport'] = {
+            'emotion_counts': {
+                'Sadness': text_emotion_summary.num_sadness,
+                'Joy': text_emotion_summary.num_joy,
+                'Love': text_emotion_summary.num_love,
+                'Anger': text_emotion_summary.num_anger,
+                'Fear': text_emotion_summary.num_fear,
+                'Surprise': text_emotion_summary.num_surprise
+            }
+        }
+
     return video_data

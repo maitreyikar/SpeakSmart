@@ -6,7 +6,7 @@ from core.facial_emotion_analysis import FacialEmotionAnalyser
 from core.grammar_analysis import GrammarAnalyser
 from core.posture_hand_analysis import PoseAndHandProcessor
 from core.speech_emotion_analysis import SpeechEmotionAnalyser
-from core.sentiment_analyser import TextEmotionAnalyser
+from core.text_emotion_analysis import TextEmotionAnalyser
 from concurrent.futures import ThreadPoolExecutor
 
 import os

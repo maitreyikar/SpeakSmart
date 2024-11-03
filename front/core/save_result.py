@@ -1,7 +1,7 @@
 from website.models import *
 
 def save_results(consolidated_result, video):
-    disf1 = DisfluencySummary.objects.create(
+    DisfluencySummary.objects.create(
         video_file = video, 
         score = consolidated_result['DisfluencyReport'].score,
         most_frequent = consolidated_result['DisfluencyReport'].most_frequent,
@@ -26,7 +26,7 @@ def save_results(consolidated_result, video):
             )
         )
     
-    face = FacialEmotionSummary.objects.create(
+    FacialEmotionSummary.objects.create(
         video_file = video,
         num_anger = consolidated_result['FacialEmotionReport'].emotion_counts.get("Anger", 0),
         num_neutral = consolidated_result['FacialEmotionReport'].emotion_counts.get("Neutral", 0),
@@ -38,7 +38,7 @@ def save_results(consolidated_result, video):
         num_disgust = consolidated_result['FacialEmotionReport'].emotion_counts.get("Disgust", 0)
     )
 
-    gram = GrammarSummary.objects.create(
+    GrammarSummary.objects.create(
         video_file = video,
         score = consolidated_result['GrammarReport'].score,
         input_transcript = " ".join(consolidated_result['GrammarReport'].user_transcript),
@@ -59,7 +59,7 @@ def save_results(consolidated_result, video):
         num_unnecessary = consolidated_result['GrammarReport'].occurence_frequency['Unnecessary']
     )
 
-    speech = SpeechEmotionSummary.objects.create(
+    SpeechEmotionSummary.objects.create(
         video_file = video,
         nervousness_score = consolidated_result['SpeechEmotionReport'].get_average_nervousness(),
         stress_level = consolidated_result['SpeechEmotionReport'].get_stress_levels(),
@@ -71,7 +71,7 @@ def save_results(consolidated_result, video):
         num_sad = consolidated_result['SpeechEmotionReport'].emotion_counts['Sad']
     )
 
-    hand = HandGestureSummary.objects.create(
+    HandGestureSummary.objects.create(
         video_file = video,
         score = consolidated_result['PostureandHandReport'].final_hand_score,
         num_visible = consolidated_result['PostureandHandReport'].action_counts.get('Hands Visible', 0),
@@ -79,7 +79,7 @@ def save_results(consolidated_result, video):
         num_folded = consolidated_result['PostureandHandReport'].action_counts.get('Hands Folded', 0)
     )
 
-    post = PostureSummary.objects.create(
+    PostureSummary.objects.create(
         video_file = video,
         score = consolidated_result['PostureandHandReport'].final_posture_score,
         num_lookingup = consolidated_result['PostureandHandReport'].action_counts.get('Looking Up', 0),
@@ -91,27 +91,17 @@ def save_results(consolidated_result, video):
         num_notstandingstraight = consolidated_result['PostureandHandReport'].action_counts.get('Not Standing Straight', 0)
     )
 
-    text_emotion = TextEmotionSummary.objects.create(
+    TextEmotionSummary.objects.create(
         video_file=video,
-        num_sadness=consolidated_result['EmotionReport'].emotion_counts.get("Sadness", 0),
-        num_joy=consolidated_result['EmotionReport'].emotion_counts.get("Joy", 0),
-        num_love=consolidated_result['EmotionReport'].emotion_counts.get("Love", 0),
-        num_anger=consolidated_result['EmotionReport'].emotion_counts.get("Anger", 0),
-        num_fear=consolidated_result['EmotionReport'].emotion_counts.get("Fear", 0),
-        num_surprise=consolidated_result['EmotionReport'].emotion_counts.get("Surprise", 0)
+        num_sadness = consolidated_result['TextEmotionReport'].emotion_counts.get("Sadness", 0),
+        num_joy = consolidated_result['TextEmotionReport'].emotion_counts.get("Joy", 0),
+        num_love = consolidated_result['TextEmotionReport'].emotion_counts.get("Love", 0),
+        num_anger = consolidated_result['TextEmotionReport'].emotion_counts.get("Anger", 0),
+        num_fear = consolidated_result['TextEmotionReport'].emotion_counts.get("Fear", 0),
+        num_surprise = consolidated_result['TextEmotionReport'].emotion_counts.get("Surprise", 0)
     )
 
     video.final_score = consolidated_result["FinalScore"]
     video.save()
 
-    # metrics = {
-    #     "disf1": disf1,
-    #     "disf2": disf2,
-    #     "face": face,
-    #     "gram": gram,
-    #     "hand": hand,
-    #     "post": post,
-    #     'speech': speech
-    # }
-
-    # return metrics
+    

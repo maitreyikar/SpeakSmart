@@ -121,6 +121,8 @@
     <!-- Section 5: Text, Speech and Facial Emotion -->
     <div class="section">
         <div class="heading">Emotion Report</div>
+        <div class="score">Speech-Based Nervousness Score: <span id="nervousness-score"></span></div>
+        <div class="score">Speech-Based Stress Level: <span id="stress-level"></span></div>
 
         <div class = "my-flex" style = "margin-bottom: 30px; margin-top: 30px;">
             <div>
@@ -174,6 +176,18 @@
                     },
                     tooltip: {
                         enabled: true
+                    },
+                    datalabels: {
+                        formatter: (value, context) => {
+                            let percentage = (value / context.chart._metasets
+                            [context.datasetIndex].total * 100)
+                                .toFixed(2) + '%';
+                            return percentage + '\n' + value;
+                        },
+                        // color: '#fff',
+                        // font: {
+                        //     size: 14,
+                        // }
                     }
                 }
             }
@@ -245,8 +259,37 @@
             
             return [ handDict, posDict ];
         }
-
         
+        function displayAverage(numbers, elementId = "nervousness-score") {
+            const element = document.getElementById(elementId);
+            if (element) {
+                if (numbers.length > 0) {
+                    const sum = numbers.reduce((acc, num) => acc + num, 0);
+                    const avg = (sum / numbers.length).toFixed(2); // Round to 2 decimal places
+                    element.textContent = `${avg}`;
+                } else {
+                    element.textContent = "0";
+                }
+            } else {
+                console.warn(`Element with ID "${elementId}" not found.`);
+            }
+        }
+
+        function displayStressLevel(level){
+            const element = document.getElementById("stress-level");
+            if(level.includes("high")) {
+                element.textContent = "High";
+            }
+            else if (level.includes("medium")) {
+                element.textContent = "Medium";
+            }
+            else{
+                element.textContent = "Low";
+            }
+        }
+        
+        displayAverage(JSON.parse("{{ result.SpeechEmotionReport.nervousness_scores }}"))
+        displayStressLevel(getObject("{{ result.SpeechEmotionReport.stress_levels }}"))
 
         if( {{result.GrammarReport.score}} < 10 ){
             renderPieChart('Error Frequency', getObject("{{ result.GrammarReport.error_frequency}} "));
@@ -264,7 +307,7 @@
 
         renderPieChart('Facial Emotion', getObject("{{ result.FacialEmotionReport.emotion_counts}} "));
         renderPieChart('Speech Emotion', getObject("{{ result.SpeechEmotionReport.emotion_counts}} "));
-        renderPieChart('Text Emotion', getObject("{{ result.FacialEmotionReport.emotion_counts}} "));
+        renderPieChart('Text Emotion', getObject("{{ result.TextEmotionReport.emotion_counts}} "));
 
 </script>
 
