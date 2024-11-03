@@ -91,6 +91,16 @@ def save_results(consolidated_result, video):
         num_notstandingstraight = consolidated_result['PostureandHandReport'].action_counts.get('Not Standing Straight', 0)
     )
 
+    text_emotion = TextEmotionSummary.objects.create(
+        video_file=video,
+        num_sadness=consolidated_result['EmotionReport'].emotion_counts.get("Sadness", 0),
+        num_joy=consolidated_result['EmotionReport'].emotion_counts.get("Joy", 0),
+        num_love=consolidated_result['EmotionReport'].emotion_counts.get("Love", 0),
+        num_anger=consolidated_result['EmotionReport'].emotion_counts.get("Anger", 0),
+        num_fear=consolidated_result['EmotionReport'].emotion_counts.get("Fear", 0),
+        num_surprise=consolidated_result['EmotionReport'].emotion_counts.get("Surprise", 0)
+    )
+
     video.final_score = consolidated_result["FinalScore"]
     video.save()
 
