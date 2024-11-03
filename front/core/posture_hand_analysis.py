@@ -52,10 +52,10 @@ class PostureandHandReport:
                 self.neg_hand_raw_score += negative_hand_actions[action] * count
 
         max_possible_posture_score = self.pos_posture_raw_score + self.neg_posture_raw_score
-        self.final_posture_score = round((self.pos_posture_raw_score / max_possible_posture_score)  * 10, 2)
+        self.final_posture_score = 10 - round((self.neg_posture_raw_score / max_possible_posture_score)  * 10, 2)
 
         max_possible_hand_score = self.pos_hand_raw_score + self.neg_hand_raw_score
-        self.final_hand_score = round((self.pos_hand_raw_score / max_possible_hand_score)  * 10, 2)
+        self.final_hand_score = 10 - round((self.neg_hand_raw_score / max_possible_hand_score)  * 10, 2)
 
 
 class PoseAndHandProcessor:

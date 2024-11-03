@@ -150,18 +150,6 @@
             }
         </script>
 
-        <!-- Buttons for video details -->
-        <h3>View Video Details</h3>
-        {% for video in videos %}
-            <form method="POST" action="details/" class="mb-2">
-                {% csrf_token %}
-                <button type="submit" class="btn custom-video-btn btn-sm d-block mt-2">
-                    <i class="bi bi-file-earmark-play"></i> View Details
-                </button>
-                <input type="hidden" name="video_id" value="{{ video.id }}"/>
-            </form>
-        {% endfor %}
-
     {% else %}
         <p>Please log in to view your progress and emotion distribution charts.</p>
     {% endif %}
