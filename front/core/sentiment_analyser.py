@@ -1,15 +1,18 @@
-import torch
+import torch 
 from transformers import RobertaTokenizer, RobertaForSequenceClassification
 from collections import defaultdict
 
 class EmotionReport:
     def __init__(self):
+        # Dictionary to hold emotion names (capitalized) and their frequencies
         self.emotion_counts = defaultdict(int)
         self.emotion_percentages = {}
 
     def update_counts(self, predicted_emotions):
         for emotion, confidence in predicted_emotions.items():
-            self.emotion_counts[emotion] += confidence
+            # Capitalize emotion name for consistency
+            emotion_name = emotion.capitalize()
+            self.emotion_counts[emotion_name] += confidence
 
     def calculate_percentages(self):
         total = sum(self.emotion_counts.values())
@@ -33,7 +36,7 @@ class EmotionAnalyser:
             logits = outputs.logits
             probabilities = torch.softmax(logits, dim=1)[0]
 
-            # Get top 3 emotions and their respective percentages
+            # Get top 3 emotions and their respective probabilities
             top_probs, top_labels = torch.topk(probabilities, 3)
             predicted_emotions = {f"Emotion_{i+1}": prob.item() * 100 for i, prob in enumerate(top_probs)}
 
