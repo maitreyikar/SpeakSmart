@@ -95,3 +95,14 @@ class PostureSummary(models.Model):
     num_lookingforward = models.IntegerField(default=0)
     num_standingstraight = models.IntegerField(default=0)
     num_notstandingstraight = models.IntegerField(default=0)
+
+class TextEmotionSummary(models.Model):
+    video_file = models.ForeignKey(Video, on_delete=models.CASCADE)
+    score = models.FloatField(default=0)
+    num_positive = models.IntegerField(default=0)
+    num_negative = models.IntegerField(default=0)
+    num_neutral = models.IntegerField(default=0)
+    most_frequent = models.CharField(max_length=30)
+
+    def __str__(self):
+        return f"Text Emotion Summary for {self.video_file}"
