@@ -2,7 +2,7 @@ import torch
 from transformers import RobertaTokenizer, RobertaForSequenceClassification
 from collections import defaultdict
 
-class EmotionReport:
+class TextEmotionReport:
     def __init__(self):
         # Dictionary to hold emotion names (capitalized) and their frequencies
         self.emotion_counts = defaultdict(int)
@@ -19,7 +19,7 @@ class EmotionReport:
         for emotion, count in self.emotion_counts.items():
             self.emotion_percentages[emotion] = (count / total) * 100 if total > 0 else 0
 
-class EmotionAnalyser:
+class TextEmotionAnalyser:
     def __init__(self, model_path="nikhi/capstone/text_sentiment"):
         self.tokenizer = RobertaTokenizer.from_pretrained(model_path)
         self.model = RobertaForSequenceClassification.from_pretrained(model_path)
