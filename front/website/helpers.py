@@ -39,10 +39,21 @@ def get_emotion_totals(user):
         'Happy': sum(se.num_happy for se in speech_emotions),
         'Sad': sum(se.num_sad for se in speech_emotions),
     }
+    
+    text_emotions = TextEmotionSummary.objects.filter(video_file__user=user)
+    text_emotions_totals = {
+        'Sad': sum(te.num_sadness for te in text_emotions),
+        'Joy': sum(te.num_joy for te in text_emotions),
+        'Love': sum(te.num_love for te in text_emotions),
+        'Anger': sum(te.num_anger for te in text_emotions),
+        'Fear': sum(te.num_fear for te in text_emotions),
+        'Surprise': sum(te.num_surprise for te in text_emotions),
+    }
 
     return json.dumps({
         'FacialEmotionSummary': facial_emotion_totals,
         'SpeechEmotionSummary': speech_emotion_totals,
+        'TextEmotionSummary': text_emotions_totals
     }, default=str)
 
 def get_video_details(video_id):
