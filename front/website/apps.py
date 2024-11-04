@@ -6,6 +6,7 @@ from core.facial_emotion_analysis import FacialEmotionAnalyser
 from core.grammar_analysis import GrammarAnalyser
 from core.posture_hand_analysis import PoseAndHandProcessor
 from core.speech_emotion_analysis import SpeechEmotionAnalyser
+from core.text_emotion_analysis import TextEmotionAnalyser
 from concurrent.futures import ThreadPoolExecutor
 
 import os
@@ -18,7 +19,7 @@ class WebsiteConfig(AppConfig):
     def load_model(model_class):
         return model_class()
 
-    model_classes = [DisfluencyAnalyser, FacialEmotionAnalyser, GrammarAnalyser, PoseAndHandProcessor, SpeechEmotionAnalyser]
+    model_classes = [DisfluencyAnalyser, FacialEmotionAnalyser, GrammarAnalyser, PoseAndHandProcessor, SpeechEmotionAnalyser, TextEmotionAnalyser]
 
     start = time.time()
     with ThreadPoolExecutor() as executor:

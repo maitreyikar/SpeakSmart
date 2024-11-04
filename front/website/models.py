@@ -98,11 +98,11 @@ class PostureSummary(models.Model):
 
 class TextEmotionSummary(models.Model):
     video_file = models.ForeignKey(Video, on_delete=models.CASCADE)
-    score = models.FloatField(default=0)
-    num_positive = models.IntegerField(default=0)
-    num_negative = models.IntegerField(default=0)
-    num_neutral = models.IntegerField(default=0)
-    most_frequent = models.CharField(max_length=30)
+    num_sadness = models.IntegerField(default=0)
+    num_joy = models.IntegerField(default=0)
+    num_love = models.IntegerField(default=0)
+    num_anger = models.IntegerField(default=0)
+    num_fear = models.IntegerField(default=0)
+    num_surprise = models.IntegerField(default=0)
 
-    def __str__(self):
-        return f"Text Emotion Summary for {self.video_file}"
+

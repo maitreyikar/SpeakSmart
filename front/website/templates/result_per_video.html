@@ -54,8 +54,8 @@
             <div class="heading">Grammar Report</div>
             <div class="score">Score: <span id="section4-score">{{ result.GrammarReport.score }}</span></div>
             <div class="adjacent-elements">
-                <div> <b>Speech Transcript</b><br> <span id="text1">{{ result.GrammarReport.user_transcript|join:" " }}</span></div>
-                <div> <b>Corrected Transcript</b><br> <span id="text2">{{ result.GrammarReport.corrected_transcript|join:" " }}</span></div>
+                <div> <b>Speech Transcript</b><br> <span id="text1">{{ result.GrammarReport.user_transcript }}</span></div>
+                <div> <b>Corrected Transcript</b><br> <span id="text2">{{ result.GrammarReport.corrected_transcript }}</span></div>
             </div>
             <div class="my-flex" style = "margin-bottom: 30px; margin-top: 30px;">
                 <div class = "chart-container">
@@ -72,7 +72,7 @@
         <div class="section">
             <div class="heading">Grammar Report</div>
             <div class="score">Score: <span id="section4-score">{{ result.GrammarReport.score }}</span></div>
-            <div style = "margin-top: 30px; margin-bottom: 30px;"> <b>Speech Transcript</b><br> <span id="text1">{{ result.GrammarReport.user_transcript|join:" " }}</span></div>
+            <div style = "margin-top: 30px; margin-bottom: 30px;"> <b>Speech Transcript</b><br> <span id="text1">{{ result.GrammarReport.user_transcript }}</span></div>
             <h5  style = "margin-bottom: 30px; margin-top: 30px;"> No grammatical errors found, well done! </h5>
         </div>
     {% endif %}
@@ -265,7 +265,7 @@
 
         renderPieChart('Facial Emotion', getObject("{{ result.FacialEmotionReport.emotion_counts}} "));
         renderPieChart('Speech Emotion', getObject("{{ result.SpeechEmotionReport.emotion_counts}} "));
-        renderPieChart('Text Emotion', getObject("{{ result.FacialEmotionReport.emotion_counts}} "));
+        renderPieChart('Text Emotion', getObject("{{ result.TextEmotionReport.emotion_counts}} "));
 
 </script>
 

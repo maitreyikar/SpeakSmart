@@ -40,25 +40,40 @@ def view_result(request):
 
 @login_required
 def upload_video(request):
-    if request.method == 'POST' and request.FILES['video_file']:
+    if request.method == 'POST':
+        # Check if 'video_file' exists in the request
+        if 'video_file' not in request.FILES:
+            messages.error(request, "No video file provided.")
+            return render(request, 'upload_video.html')
+
         video_file = request.FILES['video_file']
+
+        # Validate file type (optional, depending on your requirements)
+        if not video_file.name.endswith('.mp4'):
+            messages.error(request, "Only MP4 files are accepted.")
+            return render(request, 'upload_video.html')
+
+        # Create the Video instance
         video = Video.objects.create(user=request.user, video_file=video_file, uploaded_at=timezone.now())
 
+        # Start the video analysis
         start = time.time()
         consolidated_result = analyse_video(video_file.name, WebsiteConfig.analysis_models)
         end = time.time()
 
+        # Check for errors in the analysis result
         if 'error' in consolidated_result:
             messages.error(request, "Error: " + consolidated_result['error'])
             return render(request, 'upload_video.html')
-        
-        print("Total time taken: ", end - start)
-        print()
 
+        print("Total time taken: ", end - start)
+
+        # Save the results to the database
         save_results(consolidated_result, video)
         messages.success(request, "Results generated successfully!")
+        
         return render(request, "result.html", {'result': consolidated_result})
-    
+
     return render(request, 'upload_video.html')
 
 @login_required
