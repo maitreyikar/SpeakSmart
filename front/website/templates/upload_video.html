@@ -1,116 +1,193 @@
 {% extends 'base.html' %}
 
 {% block content %}
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Upload Video</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
-        /* Light background for the page */
         body {
-            background-color: #f4f8fb;
-            font-family: Arial, sans-serif;
+            background-color: #f0f4f8;
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 0;
         }
 
-        /* Centering the container */
         .upload-container {
             background-color: #ffffff;
             padding: 40px;
-            border-radius: 15px;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-            max-width: 450px;
+            border-radius: 20px;
+            box-shadow: 0 4px 25px rgba(0, 0, 0, 0.08);
+            max-width: 700px;
             margin: 50px auto;
             text-align: center;
         }
 
-        /* Header styling */
         h2 {
-            color: #333333;
-            font-size: 24px;
-            margin-bottom: 20px;
+            color: #1a1f36;
+            font-size: 32px;
+            margin-bottom: 30px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        /* Enhanced Tab Styling */
+        .tabs {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 35px;
+            padding: 5px;
+            background-color: #f5f7fa;
+            border-radius: 12px;
+            position: relative;
+            max-width: 400px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .tab {
+            cursor: pointer;
+            padding: 12px 30px;
+            border-radius: 8px;
             font-weight: 600;
+            font-size: 15px;
+            color: #64748b;
+            transition: all 0.3s ease;
+            position: relative;
+            z-index: 1;
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .tab svg {
+            width: 18px;
+            height: 18px;
+            transition: all 0.3s ease;
+        }
+        
+        .tab.active {
+            color: #2563eb;
+            background-color: #ffffff;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+        
+        .tab.active svg {
+            color: #2563eb;
         }
 
         /* Drag and drop area styling */
         .drag-drop-area {
-            border: 2px dashed #4e73df;
-            border-radius: 8px;
-            padding: 30px;
-            color: #666;
+            border: 2px dashed #e2e8f0;
+            background-color: #f8fafc;
+            border-radius: 12px;
+            padding: 40px 20px;
+            color: #64748b;
             font-size: 16px;
-            margin-bottom: 20px;
-            transition: background-color 0.3s ease;
+            margin-bottom: 25px;
+            transition: all 0.3s ease;
             display: flex;
             flex-direction: column;
             align-items: center;
         }
+        
         .drag-drop-area.drag-over {
-            background-color: #f0f8ff;
-            color: #333;
+            background-color: #eff6ff;
+            border-color: #2563eb;
         }
 
-        /* Upload icon styling */
         .upload-icon {
-            font-size: 48px;
-            color: #4e73df;
-            margin-bottom: 10px;
+            margin-bottom: 15px;
+            color: #2563eb;
         }
 
-        /* Label and input styling */
-        form label {
-            color: #555555;
-            font-size: 16px;
-            font-weight: 500;
-            margin-bottom: 10px;
-            display: block;
-        }
-
-        input[type="file"] {
-            display: none; /* Hide default file input */
-        }
-
-        /* Button styling */
-        button {
-            background-color: #4e73df;
+        /* Enhanced Button Styling */
+        .primary-button {
+            background-color: #2563eb;
             color: white;
-            padding: 12px 25px;
+            padding: 12px 28px;
             border: none;
-            border-radius: 8px;
+            border-radius: 10px;
             font-weight: 600;
-            font-size: 16px;
+            font-size: 15px;
             cursor: pointer;
             transition: all 0.3s ease;
-            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
         }
-        button:hover {
-            background-color: #3b5bbf;
+        
+        .primary-button:hover {
+            background-color: #1d4ed8;
+            transform: translateY(-1px);
+        }
+        
+        .primary-button:disabled {
+            background-color: #94a3b8;
+            cursor: not-allowed;
+            transform: none;
         }
 
-        /* Link styling */
-        a {
-            display: inline-block;
-            margin-top: 20px;
-            color: #4e73df;
-            text-decoration: none;
+        .record-button {
+            background-color: #dc2626;
+            color: white;
+            padding: 12px 28px;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .record-button:hover {
+            background-color: #b91c1c;
+            transform: translateY(-1px);
+        }
+        
+        .record-button:disabled {
+            background-color: #94a3b8;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Video preview styling */
+        .video-preview-container {
+            margin-bottom: 25px;
+        }
+
+        video {
+            width: 100%;
+            max-width: 500px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            background-color: #f1f5f9;
+        }
+
+        #file-chosen {
+            color: #64748b;
+            font-size: 14px;
+            margin-top: 10px;
             font-weight: 500;
-            transition: color 0.2s;
         }
 
-        a:hover {
-            color: #3b5bbf;
-        }
-
-        /* Full-screen overlay */
+        /* Loading overlay styles */
         #spinnerOverlay {
             position: fixed;
             top: 0;
             left: 0;
             width: 100%;
             height: 100%;
-            background-color: rgba(0, 0, 0, 0.7); /* Semi-transparent background */
+            background-color: rgba(0, 0, 0, 0.7);
             display: flex;
             flex-direction: column;
             justify-content: center;
@@ -118,94 +195,419 @@
             color: white;
             font-size: 1.5rem;
             z-index: 1000;
+            display: none;
         }
 
-        /* Spinner styling */
         .loader {
-            border: 8px solid #f3f3f3; /* Light gray */
-            border-top: 8px solid #3498db; /* Blue */
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-top: 4px solid #ffffff;
             border-radius: 50%;
-            width: 60px;
-            height: 60px;
+            width: 40px;
+            height: 40px;
             animation: spin 1s linear infinite;
         }
 
-        /* Animation for rotating spinner */
         @keyframes spin {
             0% { transform: rotate(0deg); }
             100% { transform: rotate(360deg); }
         }
 
-        /* Text styling for the message */
-        #spinnerOverlay p {
-            margin-top: 15px;
+        /* Hide file input */
+        input[type="file"] {
+            display: none;
         }
 
+        /* Link styling */
+        .progress-link {
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 14px;
+            transition: color 0.3s ease;
+        }
 
+        .progress-link:hover {
+            color: #1d4ed8;
+            text-decoration: underline;
+        }
+
+        /* Tab content container */
+        .tab-content {
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.3s ease;
+        }
+
+        .tab-content.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .spinner {
+	--t: 2500ms;
+	--animation: rotate var(--t) linear infinite;
+	--animation2: scale var(--t) linear infinite alternate;
+	position: relative;
+	width: 10rem;
+	height: 10rem;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	animation: var(--animation), var(--animation2);
+}
+
+.spinner::before,
+.spinner::after {
+	content: '';
+	position: absolute;
+}
+
+.spinner::before {
+	inset: 0;
+	border: 3px solid turquoise;
+	border-radius: 50%;
+	mask-image: conic-gradient(transparent 10%, black);
+	animation: borderScale var(--t) linear infinite alternate;
+}
+
+.spinner::after {
+	--r: 45deg;
+	--scale: 2;
+	width: 20%;
+	height: 20%;
+	background: 
+		radial-gradient(circle at 30% 35%, white 3px, transparent 0),
+		radial-gradient(circle at 70% 35%, white 3px, transparent 0),
+		radial-gradient(circle at top center, white 6px, transparent 0),
+		turquoise;
+	background-position: 0 0, 0 0, 0 1.25rem;
+	top: 0;
+	translate: 0 -50%;
+	rotate: 45deg;
+	animation: var(--animation) reverse, var(--animation2);
+	border-radius: 20%;
+}
+
+@keyframes rotate {
+	to {
+		rotate: calc(360deg + var(--r, 0deg));
+	}
+}
+
+@keyframes scale {
+	to {
+		scale: var(--scale, 0.5);
+	}
+}
+
+@keyframes borderScale {
+	to {
+		border: 6px solid turquoise;
+	}
+}
     </style>
-    <script>
-        document.addEventListener("DOMContentLoaded", function() {
-            const dropArea = document.getElementById("drag-drop-area");
-            const fileInput = document.getElementById("video_file");
-
-            // Highlight the drag area when dragging files
-            dropArea.addEventListener("dragover", (event) => {
-                event.preventDefault();
-                dropArea.classList.add("drag-over");
-            });
-
-            dropArea.addEventListener("dragleave", () => {
-                dropArea.classList.remove("drag-over");
-            });
-
-            // Handle file drop
-            dropArea.addEventListener("drop", (event) => {
-                event.preventDefault();
-                dropArea.classList.remove("drag-over");
-                fileInput.files = event.dataTransfer.files;
-                document.getElementById("file-chosen").textContent = event.dataTransfer.files[0].name;
-            });
-
-            // Update label with chosen file name when selecting through file input
-            fileInput.addEventListener("change", (event) => {
-                document.getElementById("file-chosen").textContent = event.target.files[0].name;
-            });
-        });
-    </script>
+    <script src="https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@latest"></script>
 </head>
 <body>
     <div class="upload-container">
         <h2>Upload Your Video</h2>
-        <div id="drag-drop-area" class="drag-drop-area">
-            <div class="upload-icon">
-                <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="#4e73df">
-                    <path d="M14 10v6h-4v-6h-5l7-7 7 7h-5zm2 9h-8v-2h8v2zm-2 3h-4v-2h4v2z"/>
-                </svg>
-            </div>
-            <p>Drag & Drop your video here, or <label for="video_file" style="color: #4e73df; cursor: pointer;">browse</label></p>
-        </div>
-        <p id="file-chosen" style="color: #555; font-size: 14px;">No file chosen</p>
-        <form method="post" enctype="multipart/form-data" id = "video-form">
-            {% csrf_token %}
-            <input type="file" name="video_file" id="video_file" required>
-            <button id = "submitButton" type="submit">Upload</button>
-        </form>
-        <p><a href="{% url 'progress' %}">View Upload Progress</a></p>
         
-        <div id="spinnerOverlay" style="display: none;">
-            <div class="loader"></div>
-            <p>Analyzing...</p>
+        <!-- Enhanced Tabs with Icons -->
+        <div class="tabs">
+            <div class="tab active" id="uploadTab">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                    <polyline points="17 8 12 3 7 8"/>
+                    <line x1="12" y1="3" x2="12" y2="15"/>
+                </svg>
+                Upload
+            </div>
+            <div class="tab" id="recordTab">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"/>
+                    <circle cx="12" cy="12" r="3"/>
+                </svg>
+                Record
+            </div>
         </div>
-        <script>
-            document.getElementById('video-form').addEventListener('submit', function(event) {
-              document.getElementById('spinnerOverlay').style.display = 'flex';
-              document.getElementById('submitButton').disabled = true;
-            });
-        </script>
-          
-          
+
+        <!-- Upload Tab Content -->
+        <div id="uploadDirectly" class="tab-content active">
+            <div id="drag-drop-area" class="drag-drop-area">
+                <div class="upload-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                        <polyline points="17 8 12 3 7 8"/>
+                        <line x1="12" y1="3" x2="12" y2="15"/>
+                    </svg>
+                </div>
+                <p>Drag & drop your video here, or <label for="video_file" style="color:#2563eb; cursor:pointer; font-weight:600;">browse files</label></p>
+            </div>
+            <p id="file-chosen">No file chosen</p>
+            <form method="post" enctype="multipart/form-data" id="video-form">
+                {% csrf_token %}
+                <input type="file" name="video_file" id="video_file" required accept=".mp4">
+                <button id="submitButton" type="submit" class="primary-button">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                        <polyline points="17 8 12 3 7 8"/>
+                        <line x1="12" y1="3" x2="12" y2="15"/>
+                    </svg>
+                    Upload Video
+                </button>
+            </form>
+            <p><a href="{% url 'progress' %}" class="progress-link">View Upload Progress</a></p>
+        </div>
+
+        <!-- Record Tab Content -->
+        <div id="record-tab-content" class="tab-content">
+            <div class="video-preview-container">
+                <video id="preview" width="500" height="375" autoplay poster="https://media.idownloadblog.com/wp-content/uploads/2022/05/Fix-Mac-webcam.jpg"></video>
+            </div>
+            <div style="display: flex; gap: 15px; justify-content: center; margin-bottom: 20px;">
+                <button id="startRecording" class="record-button">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"/>
+                        <circle cx="12" cy="12" r="3"/>
+                    </svg>
+                    Start Recording
+                </button>
+                <button id="stopRecording" disabled class="record-button" style="background-color: #475569;">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="6" y="6" width="12" height="12"/>
+                    </svg>
+                    Stop Recording
+                </button>
+            </div>
+            <p id="recordedFileName" style="color: #64748b; font-size: 14px; margin-bottom: 15px;"></p>
+            <button id="uploadRecordedButton" disabled class="primary-button">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                    <polyline points="17 8 12 3 7 8"/>
+                    <line x1="12" y1="3" x2="12" y2="15"/>
+                </svg>
+                Upload Recorded Video
+            </button>
+        </div>
+
+        <!-- Loading Spinner Overlay -->
+        <div id="spinnerOverlay" style="background-color: white;">
+            <div class="spinner" ></div>
+            <p style="font-size: 16px; margin-top: 15px; font-weight: 500; color: #1a1f36;">Analysing...</p>
+        </div>
     </div>
+
+    <script>
+        // Tab Switching with Animation
+        const uploadTab = document.getElementById('uploadTab');
+        const recordTab = document.getElementById('recordTab');
+        const uploadContent = document.getElementById('uploadDirectly');
+        const recordContent = document.getElementById('record-tab-content');
+
+        function switchTab(activeTab, activeContent, inactiveTab, inactiveContent) {
+            activeTab.classList.add('active');
+            inactiveTab.classList.remove('active');
+            
+            inactiveContent.style.display = 'none';
+            inactiveContent.classList.remove('active');
+            
+            activeContent.style.display = 'block';
+            // Trigger reflow
+            void activeContent.offsetWidth;
+            activeContent.classList.add('active');
+        }
+
+        uploadTab.addEventListener('click', () => {
+            switchTab(uploadTab, uploadContent, recordTab, recordContent);
+        });
+
+        recordTab.addEventListener('click', () => {
+            switchTab(recordTab, recordContent, uploadTab, uploadContent);
+        });
+
+        // Drag and Drop functionality
+        const dropArea = document.getElementById("drag-drop-area");
+        const fileInput = document.getElementById("video_file");
+
+        ['dragenter', 'dragover'].forEach(eventName => {
+            dropArea.addEventListener(eventName, (e) => {
+                e.preventDefault();
+                dropArea.classList.add("drag-over");
+            });
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+            dropArea.addEventListener(eventName, (e) => {
+                e.preventDefault();
+                dropArea.classList.remove("drag-over");
+            });
+        });
+
+        dropArea.addEventListener("drop", (event) => {
+            event.preventDefault();
+            dropArea.classList.remove("drag-over");
+            fileInput.files = event.dataTransfer.files;
+
+            if (fileInput.files.length > 0) {
+                document.getElementById("file-chosen").textContent = `Selected: ${fileInput.files[0].name}`;
+                document.getElementById("file-chosen").style.color = "#2563eb";
+            }
+        });
+
+        fileInput.addEventListener("change", (event) => {
+            document.getElementById("file-chosen").textContent = `Selected: ${event.target.files[0].name}`;
+            document.getElementById("file-chosen").style.color = "#2563eb";
+        });
+
+        // Video recording functionality with enhanced UI feedback
+        let mediaRecorder, recordedChunks;
+        const startRecordingBtn = document.getElementById('startRecording');
+        const stopRecordingBtn = document.getElementById('stopRecording');
+        const uploadRecordedBtn = document.getElementById('uploadRecordedButton');
+        const preview = document.getElementById('preview');
+        let stream;
+
+        startRecordingBtn.addEventListener('click', async () => {
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({ 
+                    video: { width: 1280, height: 720 }, 
+                    audio: true 
+                });
+                preview.srcObject = stream;
+
+                recordedChunks = [];
+                
+                // Try MP4, fallback to WebM
+                let options = { mimeType: 'video/mp4; codecs=avc1.42E01E, mp4a.40.2' };
+                
+                if (!MediaRecorder.isTypeSupported(options.mimeType)) {
+                    console.warn(`${options.mimeType} is not supported`);
+                    options = { mimeType: 'video/webm' };
+                }
+
+                mediaRecorder = new MediaRecorder(stream, options);
+
+                mediaRecorder.ondataavailable = (event) => {
+                    if (event.data.size > 0) {
+                        recordedChunks.push(event.data);
+                    }
+                };
+
+                mediaRecorder.onstart = () => {
+                    startRecordingBtn.style.backgroundColor = '#dc2626';
+                    startRecordingBtn.innerHTML = `
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"/>
+                            <circle cx="12" cy="12" r="3" fill="currentColor"/>
+                        </svg>
+                        Recording...
+                    `;
+                };
+
+                mediaRecorder.onstop = async () => {
+                    const blob = new Blob(recordedChunks, { 
+                        type: mediaRecorder.mimeType
+                    });
+                    
+                    // Create unique filename
+                    const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
+                    const fileName = `recording-${timestamp}.mp4`;
+                    const file = new File([blob], fileName, { 
+                        type: 'video/mp4'
+                    });
+                    
+                    // Add to file input
+                    const dataTransfer = new DataTransfer();
+                    dataTransfer.items.add(file);
+                    fileInput.files = dataTransfer.files;
+
+                    // Update UI
+                    document.getElementById("recordedFileName").innerHTML = `
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: inline; margin-right: 5px; vertical-align: middle;">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                            <polyline points="14 2 14 8 20 8"></polyline>
+                        </svg>
+                        ${fileName}
+                    `;
+                    
+                    uploadRecordedBtn.disabled = false;
+                    startRecordingBtn.disabled = false;
+                    startRecordingBtn.innerHTML = `
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"/>
+                            <circle cx="12" cy="12" r="3"/>
+                        </svg>
+                        Start Recording
+                    `;
+                    
+                    // Stop all tracks
+                    stream.getTracks().forEach(track => track.stop());
+                    preview.srcObject = null;
+                    
+                    // Show a static frame from the recording
+                    preview.src = URL.createObjectURL(blob);
+                };
+
+                mediaRecorder.start();
+                startRecordingBtn.disabled = true;
+                stopRecordingBtn.disabled = false;
+
+            } catch (err) {
+                console.error("Error accessing media devices:", err);
+                alert("Unable to access camera/microphone. Please check your permissions.");
+            }
+        });
+
+        stopRecordingBtn.addEventListener('click', () => {
+            mediaRecorder.stop();
+            stopRecordingBtn.disabled = true;
+        });
+
+        // Enhanced upload handling with loading states
+        uploadRecordedBtn.addEventListener('click', () => {
+            if (fileInput.files.length > 0) {
+                const spinnerOverlay = document.getElementById('spinnerOverlay');
+                spinnerOverlay.style.display = 'flex';
+                uploadRecordedBtn.disabled = true;
+                uploadRecordedBtn.innerHTML = `
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="animate-spin">
+                        <line x1="12" y1="2" x2="12" y2="6"/>
+                        <line x1="12" y1="18" x2="12" y2="22"/>
+                        <line x1="4.93" y1="4.93" x2="7.76" y2="7.76"/>
+                        <line x1="16.24" y1="16.24" x2="19.07" y2="19.07"/>
+                        <line x1="2" y1="12" x2="6" y2="12"/>
+                        <line x1="18" y1="12" x2="22" y2="12"/>
+                        <line x1="4.93" y1="19.07" x2="7.76" y2="16.24"/>
+                        <line x1="16.24" y1="7.76" x2="19.07" y2="4.93"/>
+                    </svg>
+                    Uploading...
+                `;
+                document.getElementById('video-form').submit();
+            } else {
+                alert("Please record a video first!");
+            }
+        });
+
+        // Form submission handler
+        document.getElementById('video-form').addEventListener('submit', (event) => {
+            const spinnerOverlay = document.getElementById('spinnerOverlay');
+            spinnerOverlay.style.display = 'flex';
+            document.getElementById('submitButton').disabled = true;
+            document.getElementById('submitButton').innerHTML = `
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="animate-spin">
+                    <line x1="12" y1="2" x2="12" y2="6"/>
+                    <line x1="12" y1="18" x2="12" y2="22"/>
+                    <line x1="4.93" y1="4.93" x2="7.76" y2="7.76"/>
+                    <line x1="16.24" y1="16.24" x2="19.07" y2="19.07"/>
+                    <line x1="2" y1="12" x2="6" y2="12"/>
+                    <line x1="18" y1="12" x2="22" y2="12"/>
+                    <line x1="4.93" y1="19.07" x2="7.76" y2="16.24"/>
+                    <line x1="16.24" y1="7.76" x2="19.07" y2="4.93"/>
+                </svg>
+                Uploading...
+            `;
+        });
+    </script>
 </body>
 </html>
-
 {% endblock %}

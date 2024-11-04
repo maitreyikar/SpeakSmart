@@ -105,7 +105,7 @@ class SpeechEmotionAnalyser:
         predicted_emotion = emotions[predicted.item()]
         return predicted_emotion, nervousness_score, stress_level
 
-    def get_speech_emotion_report(self, audio_path, segment_duration=5):
+    def get_speech_emotion_report(self, audio_path, segment_duration=3):
         # Load the audio file
         y, sr = librosa.load(audio_path, sr=22050)
         
