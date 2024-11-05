@@ -50,8 +50,8 @@ class FacialEmotionSummary(models.Model):
 class GrammarSummary(models.Model):
     video_file = models.ForeignKey(Video, on_delete=models.CASCADE)
     score = models.FloatField(default=0)
-    input_transcript = models.CharField(max_length = 500)
-    corrected_transcript = models.CharField(max_length = 500)
+    input_transcript = models.CharField(max_length = 1000)
+    corrected_transcript = models.CharField(max_length = 1000)
     num_adjective = models.IntegerField(default=0)
     num_adjverb = models.IntegerField(default=0)
     num_preposition = models.IntegerField(default=0)
