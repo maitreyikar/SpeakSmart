@@ -11,6 +11,8 @@ def validate_video_duration(video_file):
         duration = video.duration 
         if duration > 60:
             raise ValidationError("Video length should not exceed 60 seconds.")
+        elif duration < 8:
+            raise ValidationError("Video length should not be less than 8 seconds.")
     
 
 def get_audio(src_video, dest_audio):
