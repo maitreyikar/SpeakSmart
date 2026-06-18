@@ -7,3 +7,4 @@ view_pickle_file.py
 *.pkl
 **/.DS_Store
 **/virt
+**/venv
