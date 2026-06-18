@@ -5,3 +5,5 @@ audios/
 *.json
 view_pickle_file.py
 *.pkl
+**/.DS_Store
+**/virt
