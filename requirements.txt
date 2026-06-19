@@ -5,19 +5,23 @@ typing_extensions==4.12.2
 tzdata==2024.2
 mysqlclient==2.2.5
 mysql-connector-python==9.1.0
-numpy
+# Use NumPy 1.24.x to remain compatible with spaCy 3.8.x and Thinc 8.x
+numpy==1.24.3
 nltk
-moviepy
-opencv-python
-mediapipe
+moviepy==1.0.3
+opencv-python==4.11.0.86
+opencv-contrib-python==4.11.0.86
+mediapipe==0.10.9
 openai-whisper
 librosa
 soundfile
 torchaudio
 transformers
+# Leave torch unpinned; install the appropriate wheel for your platform (CPU/GPU)
 torch
-spacy==3.6.1
-thinc==8.1.12
+# Use spaCy 3.8.x with Thinc 8.3.x for compatibility
+spacy==3.8.13
+thinc==8.3.12
 errant
 joblib
 ultralytics

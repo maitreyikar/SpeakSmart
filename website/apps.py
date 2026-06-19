@@ -15,24 +15,29 @@ import time
 class WebsiteConfig(AppConfig):
     default_auto_field = 'django.db.models.BigAutoField'
     name = 'website'
+    analysis_models = None  # Will be populated in ready()
 
-    def load_model(model_class):
-        return model_class()
+    def ready(self):
+        if WebsiteConfig.analysis_models is not None:
+            return  # Already loaded, prevent duplicate loading
+        
+        def load_model(model_class):
+            return model_class()
 
-    model_classes = [DisfluencyAnalyser, FacialEmotionAnalyser, GrammarAnalyser, PoseAndHandProcessor, SpeechEmotionAnalyser, TextEmotionAnalyser]
+        model_classes = [DisfluencyAnalyser, FacialEmotionAnalyser, GrammarAnalyser, PoseAndHandProcessor, SpeechEmotionAnalyser, TextEmotionAnalyser]
 
-    start = time.time()
-    with ThreadPoolExecutor() as executor:
-        models = list(executor.map(load_model, model_classes))
+        start = time.time()
+        with ThreadPoolExecutor() as executor:
+            models = list(executor.map(load_model, model_classes))
 
-    analysis_models = {cls.__name__: model for cls, model in zip(model_classes, models)}
-    analysis_models['Whisper'] = whisper.load_model("base")
+        WebsiteConfig.analysis_models = {cls.__name__: model for cls, model in zip(model_classes, models)}
+        WebsiteConfig.analysis_models['Whisper'] = whisper.load_model("base")
 
-    if not os.path.exists("media/audios"): 
-        os.makedirs("media/audios") 
-    if not os.path.exists("media/videos"): 
-        os.makedirs("media/videos") 
-    
-    end = time.time()
-    print("Time taken for initial set up:", end - start)
-    print()
+        if not os.path.exists("media/audios"): 
+            os.makedirs("media/audios") 
+        if not os.path.exists("media/videos"): 
+            os.makedirs("media/videos") 
+        
+        end = time.time()
+        print("Time taken for initial set up:", end - start)
+        print()

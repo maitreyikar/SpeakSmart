@@ -29,15 +29,30 @@ SpeakSmart is a Django-based research application for analyzing recorded speakin
 
 ## Installation
 
-1. Create and activate a Python 3.9 virtual environment.
+1. Create and activate a Python 3.10+ virtual environment.
 2. Install dependencies:
 
 ```bash
 pip install -r requirements.txt
 ```
 
-3. Configure MySQL credentials in `front/settings.py` if necessary.
-4. Apply migrations:
+3. Download the required spaCy language model:
+
+```bash
+python -m spacy download en_core_web_sm
+```
+
+4. **Important**: The application requires pre-trained model files in an `analysis_models/` directory at the project root. These include:
+   - `sentence_classifier/` — RoBERTa-based grammar classifier
+   - `grammar_corrector/` — T5-based grammar correction model
+   - `text_emotion_detector/` — RoBERTa-based emotion classifier
+   - `prolongation_detector.pth`, `interjection_detector.pth`, `block_detector.pth`, `wordrep_detector.pth`, `soundrep_detector.pth` — PyTorch disfluency detectors
+   - `speech_emotion_detector.pth` — PyTorch speech emotion model
+
+   These models must be placed in `analysis_models/` before running the application. Consult the project maintainers for access to pre-trained weights if not included.
+
+5. Configure MySQL credentials in `front/settings.py` if necessary.
+6. Apply migrations:
 
 ```bash
 python manage.py migrate
@@ -55,8 +70,9 @@ Then open the application in a browser at `http://127.0.0.1:8000/`.
 
 ## Notes
 
-- The application requires Python 3.9.
-- Audio/video analysis models load on app startup and may require additional GPU or CPU resources.
+- The application requires Python 3.10+. spaCy wheels for older Python versions may have limited NumPy compatibility; see Installation section.
+- **External model dependencies**: The `analysis_models/` directory must contain pre-trained weights for all analysis modules. On first run, Whisper (speech transcription) and YOLO (facial detection) models will auto-download; however, custom disfluency, emotion, and grammar models must be supplied separately.
+- Audio/video analysis models load on app startup and may require additional GPU or CPU resources. Model loading typically takes 30–60 seconds on first run.
 - The database is configured for MySQL; ensure the server is accessible before running migrations.
 
 ## Project structure
